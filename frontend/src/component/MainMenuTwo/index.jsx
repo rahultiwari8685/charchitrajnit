@@ -541,7 +541,7 @@ const MainMenuTwo = () => {
                             {children.length > 0 ? (
                               <>
                                 <NavLink
-                                  to={`/category/${parent.name}`}
+                                  to={`/category/${parent._id}`}
                                   className="menu-dropdown"
                                 >
                                   {parent.name}
@@ -551,7 +551,7 @@ const MainMenuTwo = () => {
                                 <ul className="dropdown-menu" role="menu">
                                   {children.map((child) => (
                                     <li key={child._id}>
-                                      <NavLink to={`/category/${child.name}`}>
+                                      <NavLink to={`/category/${child._id}`}>
                                         {/* {child.name} */}
                                         {/* {getCategoryName(child)} */}
                                         {child.name}
@@ -562,7 +562,7 @@ const MainMenuTwo = () => {
                               </>
                             ) : (
                               <NavLink
-                                to={`/category/${parent.name}`}
+                                to={`/category/${parent._id}`}
                                 className="menu-dropdown"
                               >
                                 {/* {parent.name} */}
@@ -588,7 +588,7 @@ const MainMenuTwo = () => {
 
                           <ul className="dropdown-menu" role="menu">
                             {moreMenus.map((parent) => {
-                              const children = getChildren(parent.name);
+                              const children = getChildren(parent._id);
 
                               return (
                                 <li
@@ -597,7 +597,7 @@ const MainMenuTwo = () => {
                                     children.length > 0 ? "dropdown-submenu" : ""
                                   }
                                 >
-                                  <NavLink to={`/category/${parent.name}`}>
+                                  <NavLink to={`/category/${parent._id}`}>
                                     {parent.name}
                                   </NavLink>
 
@@ -606,7 +606,7 @@ const MainMenuTwo = () => {
                                     <ul className="dropdown-menu">
                                       {children.map((child) => (
                                         <li key={child._id}>
-                                          <NavLink to={`/category/${child.name}`}>
+                                          <NavLink to={`/category/${child._id}`}>
                                             {/* {child.name} */}
                                             {child.name}
                                           </NavLink>
