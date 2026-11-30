@@ -1277,6 +1277,82 @@ export const previousNextNews = async (req, res) => {
   }
 };
 
+export const getMostViewedLast24Hours = async (req, res) => {
+  try {
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit) || 7, 1),
+      50
+    );
+
+    const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const mostViewedNews = await NewsView.aggregate([
+      {
+        $match: {
+          viewedAt: { $gte: last24Hours },
+        },
+      },
+      {
+        $group: {
+          _id: "$newsId",
+          recentViews: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "news",
+          localField: "_id",
+          foreignField: "_id",
+          as: "news",
+        },
+      },
+      {
+        $unwind: "$news",
+      },
+      {
+        $match: {
+          "news.type": 1,
+        },
+      },
+      {
+        $sort: {
+          recentViews: -1,
+        },
+      },
+      {
+        $limit: limit,
+      },
+      {
+        $project: {
+          _id: "$news._id",
+          title: "$news.title",
+          subtitle: "$news.subtitle",
+          slug: "$news.slug",
+          thumbnail: "$news.thumbnail",
+          views: "$news.views",
+          recentViews: 1,
+          createdAt: "$news.createdAt",
+        },
+      },
+    ]);
+
+    return res.status(200).json({
+      status: true,
+      period: "last_24_hours",
+      total: mostViewedNews.length,
+      data: mostViewedNews,
+    });
+  } catch (error) {
+    console.error("Get Most Viewed Last 24 Hours Error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: error.message,
+      data: [],
+    });
+  }
+};
+
 export const shareNews = async (req, res) => {
   try {
     const news = await News.findOne({

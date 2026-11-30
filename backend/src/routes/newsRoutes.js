@@ -91,6 +91,7 @@ import {
   getAllDraftNews,
   searchNews,
   getScheduleNews,
+  getMostViewedLast24Hours
 } from "../controllers/newsController.js";
 
 const router = express.Router();
@@ -124,5 +125,8 @@ router.get("/most-shared", getMostSharedNews);
 // Other
 router.get("/live", getLiveStatus);
 router.get("/search", searchNews);
-
+router.get(
+  "/mostViewedLast24Hours",
+  getMostViewedLast24Hours
+);
 export default router;
