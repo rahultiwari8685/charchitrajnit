@@ -322,25 +322,42 @@ const Category = () => {
                   placeholder="Enter Category Name"
                   label="Category Name"
                   name="name"
-                  {...register('name', { required: 'Name is required' })}
+                  {...register('name', {
+                    required: 'Name is required',
+                  })}
                   required
                 />
-                {errors.name && <small className="text-danger">{errors.name.message}</small>}
+                {errors.name && (
+                  <small className="text-danger">
+                    {errors.name.message}
+                  </small>
+                )}
               </CCol>
             </CRow>
-            {/* <CRow className="mb-3">
+
+            <CRow className="mb-3">
               <CCol md={12}>
                 <CFormInput
                   type="text"
-                  label="Slug"
-                  placeholder="Enter Slug"
+                  placeholder="Enter Custom Category Slug (e.g. uttar-pradesh-news)"
+                  label="Category Slug"
                   name="slug"
-                  {...register('slug')}
+                  {...register('slug', {
+                    required: 'Category slug is required',
+                    pattern: {
+                      value: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+                      message: 'Use lowercase letters, numbers and hyphens only',
+                    },
+                  })}
                   required
                 />
-                {errors.slug && <small className="text-danger">{errors.slug.message}</small>}
+                {errors.slug && (
+                  <small className="text-danger">
+                    {errors.slug.message}
+                  </small>
+                )}
               </CCol>
-            </CRow> */}
+            </CRow>
 
             <CRow className="mb-3">
               <CCol md={12}>
