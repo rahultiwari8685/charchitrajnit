@@ -618,7 +618,7 @@ const TopBarTwo = () => {
              
               >
                 <FontAwesome name="newspaper-o" />
-                <span>{t("epaper", "Epaper")}</span>
+                <span>Epaper</span>
               </NavLink>
 
               <NavLink
@@ -637,7 +637,7 @@ const TopBarTwo = () => {
            
               >
                 <FontAwesome name="newspaper-o" />
-                <span>{t("gallery", "Gallery")}</span>
+                <span>Gallery</span>
               </NavLink>
 
               <NavLink
@@ -656,7 +656,7 @@ const TopBarTwo = () => {
             
               >
                 <FontAwesome name="newspaper-o" />
-                <span>{t("subscribe", "Subscribe")}</span>
+                <span>Subscribe</span>
               </NavLink>
               {/* YouTube dropdown */}
               <div
