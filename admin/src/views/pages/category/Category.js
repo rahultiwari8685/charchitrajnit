@@ -126,6 +126,7 @@ const Category = () => {
           parent: '0',
           meta_title: '',
           meta_desc: '',
+          slug: '',
           nav: '0',
           position: 0,
         })
@@ -148,6 +149,7 @@ const Category = () => {
 
     setValue('name', cat.name)
     setValue('parent', cat.parentCategory?._id || '0')
+    setValue('slug', cat.slug || '')
     setValue('meta_title', cat.meta_title || '')
     setValue('meta_desc', cat.meta_desc || '')
     setValue('nav', cat.showInMenu ? '1' : '0')
