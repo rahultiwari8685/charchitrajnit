@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 const API = "https://api.charchitrajnit.com";
 
-// National category ID
 const NATIONAL_CATEGORY_ID = "6af5384ef184665e5b294851";
 
 const International = () => {
@@ -123,18 +122,18 @@ const International = () => {
           <div key={item._id || i}>
             <div className="single_international">
               {/* CATEGORY */}
-              <p className="meta before">
+              {/* <p className="meta before">
                 <Link to={category?.slug ? `/category/${category.slug}` : "#"}>
                   {category?.name || t("national", "National")}
                 </Link>
-              </p>
+              </p> */}
 
               {/* TITLE */}
               <h4>
                 <Link to={newsUrl}>{item.title}</Link>
               </h4>
 
-              <div className="space-10" />
+              {/* <div className="space-10" /> */}
 
               {/* AUTHOR */}
               <div className="view_author">
@@ -145,7 +144,7 @@ const International = () => {
                 </Link>
               </div>
 
-              <div className="space-5" />
+              {/* <div className="space-5" /> */}
 
               <div className="row">
                 {/* DESCRIPTION */}

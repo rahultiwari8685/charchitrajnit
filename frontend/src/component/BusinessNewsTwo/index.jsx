@@ -186,7 +186,6 @@ const BusinessNewsTwo = () => {
 
   const [businessNews, setBusinessNews] = useState([]);
 
-  // Translate category names according to the selected language
   const getCategoryName = (category) => {
     if (!category) {
       return t("trendingNews", "Trending News");
@@ -258,7 +257,7 @@ const BusinessNewsTwo = () => {
 
   return (
     <div className="business3 padding20 mb20 white_bg border-radious5">
-      {/* HEADING */}
+     
       <h4 className="widget-title">Trending News</h4>
 
       {businessNews.map((item, i) => {
@@ -383,7 +382,7 @@ const BusinessNewsTwo = () => {
       })}
 
       {/* SHOW MORE */}
-      <Link to="/category/trending" className="showmore">
+      <Link to="/category/6af689259df0ff2c28a04ad9" className="showmore">
         {t("showMore", "Show more")}
       </Link>
     </div>
