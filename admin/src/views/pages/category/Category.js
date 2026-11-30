@@ -36,6 +36,10 @@ const schema = yup.object().shape({
   parent: yup.string().required('Phone is required'),
   meta_title: yup.string().required('Meta Title is required'),
   meta_desc: yup.string().required('Meta Description is required'),
+  slug: yup.string()
+    .required('Slug is required')
+    .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens only'),
+ 
 })
 
 const Category = () => {
@@ -88,6 +92,7 @@ const Category = () => {
       name: data.name,
       parentCategory: data.parent,
       meta_title: data.meta_title,
+      slug: data.slug,
       meta_desc: data.meta_desc,
       showInMenu: data.nav,
       position: Number(data.position || 0),
