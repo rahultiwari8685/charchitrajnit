@@ -91,7 +91,6 @@ import {
   getAllDraftNews,
   searchNews,
   getScheduleNews,
-  getMostViewedLast24Hours
 } from "../controllers/newsController.js";
 
 const router = express.Router();
@@ -105,7 +104,7 @@ router.post("/auto-save", upload.single("thumbnail"), autoSaveNews);
 router.get("/getAllNews", getNews);
 router.get("/getAllDraftNews", getAllDraftNews);
 router.get("/getScheduleNews", getScheduleNews);
-router.get("/id/:categoryId", getAllNewsByCategory);
+router.get("/category/:categoryId", getAllNewsByCategory);
 router.get("/slug/:slug", getNewsBySlug);
 router.get("/id/:id", getNewsById);
 router.get("/getAllNewsByAuthorId/:authorId", getAllNewsByAuthorId);
@@ -125,8 +124,5 @@ router.get("/most-shared", getMostSharedNews);
 // Other
 router.get("/live", getLiveStatus);
 router.get("/search", searchNews);
-router.get(
-  "/mostViewedLast24Hours",
-  getMostViewedLast24Hours
-);
+
 export default router;
