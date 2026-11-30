@@ -248,7 +248,6 @@ if (existingSlug) {
 
     const category = await Category.create({
       name,
-      slug,
       parentCategory,
       meta_title,
       meta_desc,
@@ -299,17 +298,145 @@ export const getAllCategories = async (req, res) => {
 };
 
 
+// export const updateCategory = async (req, res) => {
+//   try {
+//     const {
+//       id,
+//       name,
+//       parentCategory,
+//       showInMenu,
+//       position,
+//       meta_title,
+//       meta_desc,
+//         slug,
+//     } = req.body;
+
+//     if (!id) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Category ID required",
+//       });
+//     }
+
+//     const existingCategory = await Category.findById(id);
+
+//     if (!existingCategory) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Category not found",
+//       });
+//     }
+
+//     const updateData = {
+//       parentCategory:
+//         !parentCategory || parentCategory === "0"
+//           ? null
+//           : parentCategory,
+
+//       showInMenu:
+//         showInMenu === "1" ||
+//         showInMenu === 1 ||
+//         showInMenu === true ||
+//         showInMenu === "true"
+//           ? "1"
+//           : "0",
+
+//       position: Number(position) || 0,
+//       meta_title: meta_title || "",
+//       meta_desc: meta_desc || "",
+//     };
+
+//     if (name && name.trim()) {
+//       const cleanName = name.trim();
+
+//       const translations =
+//         await generateCategoryTranslations(cleanName);
+
+//       // const slug = await generateUniqueCategorySlug(
+//       //   cleanName,
+//       //   translations,
+//       //   id
+//       // );
+
+//       updateData.name = cleanName;
+//       // updateData.slug = slug;
+//       updateData.translations = translations;
+//     }
+
+//     if (slug !== undefined) {
+//   const cleanSlug = slugify(slug, {
+//     lower: true,
+//     strict: true,
+//     trim: true,
+//   });
+
+//   if (!cleanSlug) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Slug cannot be empty",
+//     });
+//   }
+
+//   const existingSlug = await Category.findOne({
+//     slug: cleanSlug,
+//     _id: { $ne: id },
+//   });
+
+//   if (existingSlug) {
+//     return res.status(409).json({
+//       success: false,
+//       message: "This slug already exists",
+//     });
+//   }
+
+//   updateData.slug = cleanSlug;
+// }
+
+//     const updated = await Category.findByIdAndUpdate(
+//       id,
+//       { $set: updateData },
+//       {
+//         new: true,
+//         runValidators: true,
+//       }
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Category updated successfully",
+//       data: updated,
+//     });
+
+//   } catch (error) {
+//     console.error("Update Category Error:", error);
+
+//     if (error.code === 11000) {
+//       return res.status(409).json({
+//         success: false,
+//         message: "Category slug already exists. Please use another category name.",
+//       });
+//     }
+
+//     return res.status(500).json({
+//       success: false,
+//       error: error.message,
+//     });
+//   }
+// };
+
+
+
 export const updateCategory = async (req, res) => {
   try {
     const {
       id,
       name,
+      slug,
       parentCategory,
       showInMenu,
       position,
       meta_title,
       meta_desc,
-        slug,
     } = req.body;
 
     if (!id) {
@@ -333,7 +460,6 @@ export const updateCategory = async (req, res) => {
         !parentCategory || parentCategory === "0"
           ? null
           : parentCategory,
-
       showInMenu:
         showInMenu === "1" ||
         showInMenu === 1 ||
@@ -341,7 +467,6 @@ export const updateCategory = async (req, res) => {
         showInMenu === "true"
           ? "1"
           : "0",
-
       position: Number(position) || 0,
       meta_title: meta_title || "",
       meta_desc: meta_desc || "",
@@ -350,48 +475,40 @@ export const updateCategory = async (req, res) => {
     if (name && name.trim()) {
       const cleanName = name.trim();
 
-      const translations =
-        await generateCategoryTranslations(cleanName);
-
-      // const slug = await generateUniqueCategorySlug(
-      //   cleanName,
-      //   translations,
-      //   id
-      // );
-
       updateData.name = cleanName;
-      // updateData.slug = slug;
-      updateData.translations = translations;
+      updateData.translations =
+        await generateCategoryTranslations(cleanName);
     }
 
+    // Update slug ONLY when a new slug is provided
     if (slug !== undefined) {
-  const cleanSlug = slugify(slug, {
-    lower: true,
-    strict: true,
-    trim: true,
-  });
+      const cleanSlug = slugify(slug, {
+        lower: true,
+        strict: true,
+        trim: true,
+      });
 
-  if (!cleanSlug) {
-    return res.status(400).json({
-      success: false,
-      message: "Slug cannot be empty",
-    });
-  }
+      if (!cleanSlug) {
+        return res.status(400).json({
+          success: false,
+          message: "Slug cannot be empty",
+        });
+      }
 
-  const existingSlug = await Category.findOne({
-    slug: cleanSlug,
-    _id: { $ne: id },
-  });
+      const duplicateSlug = await Category.findOne({
+        slug: cleanSlug,
+        _id: { $ne: id },
+      });
 
-  if (existingSlug) {
-    return res.status(409).json({
-      success: false,
-      message: "This slug already exists",
-    });
-  }
+      if (duplicateSlug) {
+        return res.status(409).json({
+          success: false,
+          message: "This slug already exists",
+        });
+      }
 
-  updateData.slug = cleanSlug;
-}
+      updateData.slug = cleanSlug;
+    }
 
     const updated = await Category.findByIdAndUpdate(
       id,
@@ -414,7 +531,7 @@ export const updateCategory = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "Category slug already exists. Please use another category name.",
+        message: "Category slug already exists.",
       });
     }
 
