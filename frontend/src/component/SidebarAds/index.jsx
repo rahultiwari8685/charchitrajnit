@@ -266,17 +266,17 @@ const SidebarAds = () => {
                     object-fit: fill;
                 }
 
-                /* Hide below 1000px */
-                @media screen and (max-width: 999px) {
+                /* Hide below 1200px */
+                @media screen and (max-width: 1199px) {
                     .b19-sidebar-ad {
                         display: none !important;
                     }
                 }
 
-                /* 1000px to 1599px */
-                @media screen and (min-width: 1000px) and (max-width: 1599px) {
+                /* 1200px to 1599px */
+                @media screen and (min-width: 1200px) and (max-width: 1599px) {
                     .b19-sidebar-ad {
-                        width: 30px;
+                        width: 55px;
                     }
 
                     .b19-sidebar-left {
