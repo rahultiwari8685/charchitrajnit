@@ -28,6 +28,7 @@ import pollRoutes from "./routes/pollRoutes.js";
 import youtubeRoutes from "./routes/youtubeRoutes.js";
 import { checkLiveStatus } from "./services/youtubeService.js";
 import galleryRoutes from "./routes/gallery.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 const app = express();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -49,45 +50,6 @@ const limiter = rateLimit({
   },
 });
 
-// app.use(
-//   "/api/auth",
-//   rateLimit({
-//     windowMs: 10 * 60 * 1000,
-//     max: 20,
-//   }),
-// );
-
-// app.use("/api", limiter);
-
-// const allowedOrigins = [
-//   "https://charchitrajnit.com",
-//   "https://www.charchitrajnit.com",
-//   "https://admin.charchitrajnit.com",
-// ];
-
-// app.use(
-//   cors({
-//     origin: function (origin, callback) {
-//       if (!origin) {
-//         return callback(null, true);
-//       }
-
-//       if (allowedOrigins.includes(origin)) {
-//         return callback(null, true);
-//       }
-
-//       return callback(new Error("Not allowed by CORS"));
-//     },
-
-//     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-
-//     allowedHeaders: ["Content-Type", "Authorization"],
-
-//     credentials: true,
-//   }),
-// );
-
-
 const allowedOrigins = [
   "https://charchitrajnit.com",
   "https://www.charchitrajnit.com",
@@ -108,10 +70,9 @@ const corsOptions = {
   credentials: true,
 };
 
-// CORS must run before rate limiting and API routes
+
 app.use(cors(corsOptions));
 
-// Rate limiting
 app.use(
   "/api/auth",
   rateLimit({
@@ -142,13 +103,12 @@ app.use("/", sitemapRoutes);
 app.use("/api/magazines", magazineRoutes);
 app.use("/api/polls", pollRoutes);
 app.use("/api/youtube", youtubeRoutes);
-
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 app.use("/api/gallery", galleryRoutes);
 
 
-// WhatsApp / Facebook / social media OG preview
 app.get("/category-:categoryId/:slug", async (req, res) => {
   try {
     const { categoryId, slug } = req.params;
