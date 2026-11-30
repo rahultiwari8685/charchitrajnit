@@ -1,7 +1,7 @@
 import axios from "axios";
 import mongoose from "mongoose";
 import News from "../models/News.js";
-
+import NewsView from "../models/NewsView.js";
 import { sendNotification } from "../services/sendNotification.js";
 import NotificationToken from "../models/NotificationToken.js";
 import { TranslationServiceClient } from "@google-cloud/translate";
