@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect } from 'react'
 import {
   CCard,
@@ -33,7 +35,6 @@ const schema = yup.object().shape({
   name: yup.string().required('Name is required'),
   bio: yup.string().required('Bio is required'),
   email: yup.string().required('Phone is required'),
-  // password: yup.string().required('Enter HSN Code'),
   password: yup.string().when('$isEditing', {
     is: true,
     then: (schema) => schema.notRequired(),
@@ -49,11 +50,14 @@ const schema = yup.object().shape({
 
 const Users = () => {
   const [userList, setUserList] = useState([])
-
+  const [totalUsers, setTotalUsers] = useState(0)
   const [editingUser, setEditingUser] = useState(null)
   const [visible, setVisible] = useState(false)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+
+  const [imagePreview, setImagePreview] = useState(null)
+
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
 
@@ -81,6 +85,7 @@ const Users = () => {
         email: editingUser.email || '',
         phone: editingUser.phone || '',
         password: '',
+        bio: editingUser.bio || '',
         role: editingUser.role || '',
         post_permission: editingUser.post_permission || '',
         user_status: editingUser.user_status || '',
@@ -92,80 +97,58 @@ const Users = () => {
     }
   }, [editingUser, reset])
 
-  const allUserList = async () => {
-    await fetch(setting.api + '/api/users/getAllUser', {
-      method: 'GET',
-      mode: 'cors',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + JSON.parse(secureLocalStorage.getItem('logininfo')).token,
-      },
-    })
-      .then((response) => response.json())
-      .then((u) => {
-        if (u.status == false) {
-          // secureLocalStorage.clear();
-          navigate('/login')
-        } else {
-          setUserList(u.data)
+
+  const allUserList = async (page = currentPage) => {
+    try {
+      const loginInfo = JSON.parse(
+        secureLocalStorage.getItem('logininfo') || '{}'
+      )
+
+      const response = await fetch(
+        `${setting.api}/api/users/getAllUser?page=${page}&limit=${itemsPerPage}`,
+        {
+          method: 'GET',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + (loginInfo.token || ''),
+          },
         }
-      })
+      )
+
+      const result = await response.json()
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.message || 'Failed to fetch users')
+      }
+
+      setUserList(result.data || [])
+      setTotalUsers(result.totalUsers || 0)
+      setCurrentPage(result.page || page)
+
+    } catch (error) {
+      console.error('Fetch Users Error:', error)
+    }
   }
 
   useEffect(() => {
-    allUserList()
-  }, [])
+    allUserList(currentPage)
+  }, [currentPage])
 
-  // const saveUser = async (data) => {
-  //   const formData = new FormData()
-  //   formData.append('name', data.name)
-  //   formData.append('bio', data.bio)
-  //   formData.append('email', data.email)
-  //   formData.append('phone', data.phone)
-  //   formData.append('password', data.password)
-  //   formData.append('role', data.role)
-  //   formData.append('post_permission', data.post_permission)
-  //   formData.append('user_status', data.user_status)
 
-  //   if (data.image?.[0]) {
-  //     formData.append('profileImage', data.image[0])
-  //   }
+  useEffect(() => {
+    const selectedImage = watch('image')?.[0]
 
-  //   let endpoint = '/api/users/saveUser'
-  //   let headers = {}
+    if (!selectedImage) {
+      setImagePreview(null)
+      return
+    }
 
-  //   if (editingUser) {
-  //     endpoint = '/api/users/updateUser'
-  //     formData.append('id', editingUser._id)
+    const previewUrl = URL.createObjectURL(selectedImage)
+    setImagePreview(previewUrl)
 
-  //     headers = {
-  //       Authorization: 'Bearer ' + JSON.parse(secureLocalStorage.getItem('logininfo')).token,
-  //     }
-  //   }
-
-  //   try {
-  //     const res = await fetch(setting.api + endpoint, {
-  //       method: 'POST',
-  //       body: formData,
-  //       mode: 'cors',
-  //       headers,
-  //     })
-
-  //     const result = await res.json()
-  //     console.log('User API response:', result)
-
-  //     if (result.status === true) {
-  //       allUserList()
-  //       reset()
-  //       setEditingUser(null)
-  //       setVisible(false)
-  //     } else {
-  //       alert(result.message || 'Failed to save user')
-  //     }
-  //   } catch (error) {
-  //     console.error('Error saving user:', error)
-  //   }
-  // }
+    return () => URL.revokeObjectURL(previewUrl)
+  }, [watch('image')?.[0]])
 
   const saveUser = async (data) => {
     if (saving) return
@@ -215,7 +198,8 @@ const Users = () => {
       const result = await res.json()
 
       if (res.ok && (result.success === true || result.status === true)) {
-        await allUserList()
+        setCurrentPage(1)
+        await allUserList(1)
         reset()
         setEditingUser(null)
         setVisible(false)
@@ -244,34 +228,6 @@ const Users = () => {
     }
   }
 
-  // const deleteUser = async (id) => {
-  //   try {
-  //     const loginInfo = JSON.parse(secureLocalStorage.getItem('logininfo') || '{}')
-
-  //     const token = loginInfo?.token || ''
-
-  //     const response = await fetch(`${setting.api}/api/users/deleteUser/${id}`, {
-  //       method: 'POST',
-  //       mode: 'cors',
-  //       headers: {
-  //         Authorization: 'Bearer ' + token,
-  //         'Content-Type': 'application/json',
-  //       },
-  //     })
-
-  //     const result = await response.json()
-
-  //     if (!response.ok) {
-  //       console.error('Delete failed:', result)
-  //     } else {
-  //       console.log('User deleted:', result)
-  //       allUserList() // refresh
-  //     }
-  //   } catch (err) {
-  //     console.error('Error deleting user:', err)
-  //   }
-  // }
-
   const deleteUser = async (id) => {
     if (deletingId !== null) return
 
@@ -296,7 +252,16 @@ const Users = () => {
         return
       }
 
-      await allUserList()
+      const nextPage =
+        userList.length === 1 && currentPage > 1
+          ? currentPage - 1
+          : currentPage
+
+      if (nextPage !== currentPage) {
+        setCurrentPage(nextPage)
+      } else {
+        await allUserList(currentPage)
+      }
     } catch (error) {
       console.error('Error deleting user:', error)
       alert('Something went wrong while deleting the user')
@@ -305,11 +270,9 @@ const Users = () => {
     }
   }
 
-  const totalPages = Math.ceil(userList.length / itemsPerPage)
-  const paginatedItems = userList.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  )
+  const totalPages = Math.ceil(totalUsers / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const paginatedItems = userList
 
   return (
     <div>
@@ -435,19 +398,49 @@ const Users = () => {
             </CTableBody>
           </CTable>
 
-          <div className="d-flex justify-content-end mt-3">
-            <CPagination align="end">
-              {[...Array(totalPages)].map((_, idx) => (
+
+          {totalPages > 0 && (
+            <div className="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+              <span>
+                Showing {startIndex + 1} to{' '}
+                {Math.min(startIndex + userList.length, totalUsers)} of {totalUsers} users
+              </span>
+
+              <CPagination className="mb-0">
                 <CPaginationItem
-                  key={idx + 1}
-                  active={currentPage === idx + 1}
-                  onClick={() => setCurrentPage(idx + 1)}
+                  disabled={currentPage === 1}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                  }
                 >
-                  {idx + 1}
+                  Previous
                 </CPaginationItem>
-              ))}
-            </CPagination>
-          </div>
+
+                {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                  (page) => (
+                    <CPaginationItem
+                      key={page}
+                      active={currentPage === page}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </CPaginationItem>
+                  )
+                )}
+
+                <CPaginationItem
+                  disabled={currentPage === totalPages}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                >
+                  Next
+                </CPaginationItem>
+              </CPagination>
+            </div>
+          )}
+
         </CCardBody>
       </CCard>
 
@@ -565,13 +558,32 @@ const Users = () => {
             </CRow>
 
             <CRow className="mb-3">
-              <CCol md={6}>
+              <CCol md={12}>
                 <CFormInput
                   type="file"
                   label="Profile Image"
                   accept="image/*"
                   {...register('image')}
                 />
+
+                {imagePreview && (
+                  <div className="mt-3">
+                    <label className="form-label fw-semibold">Image Preview</label>
+                    <div>
+                      <img
+                        src={imagePreview}
+                        alt="Profile Preview"
+                        style={{
+                          width: "120px",
+                          height: "120px",
+                          objectFit: "cover",
+                          borderRadius: "10px",
+                          border: "1px solid #ddd",
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
               </CCol>
             </CRow>
 
@@ -663,3 +675,4 @@ const Users = () => {
 }
 
 export default Users
+
