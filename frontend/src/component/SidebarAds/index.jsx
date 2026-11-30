@@ -276,7 +276,7 @@ const SidebarAds = () => {
                 /* 1300px to 1599px */
                 @media screen and (min-width: 1300px) and (max-width: 1599px) {
                     .b19-sidebar-ad {
-                        width: 55px;
+                        width: 75px;
                     }
 
                     .b19-sidebar-left {
