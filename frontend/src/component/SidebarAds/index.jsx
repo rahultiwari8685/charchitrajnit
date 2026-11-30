@@ -115,7 +115,7 @@ const SidebarAds = () => {
         };
     }, [leftSidebarAd, rightSidebarAd]);
 
-    // Generate full image URL
+
     const getImageUrl = (ad) => {
         if (!ad?.image) return "";
 
@@ -144,7 +144,7 @@ const SidebarAds = () => {
                 className={`b19-sidebar-ad ${positionClass}`}
                 key={ad._id || positionClass}
             >
-                {/* CLOSE BUTTON */}
+
                 <button
                     type="button"
                     className="b19-ad-close"
@@ -178,7 +178,7 @@ const SidebarAds = () => {
         );
     };
 
-    // Don't render empty sidebar containers
+
     if (!leftSidebarAd && !rightSidebarAd) {
         return null;
     }
@@ -276,7 +276,7 @@ const SidebarAds = () => {
                 /* 1000px to 1599px */
                 @media screen and (min-width: 1000px) and (max-width: 1599px) {
                     .b19-sidebar-ad {
-                        width: 55px;
+                        width: 30px;
                     }
 
                     .b19-sidebar-left {
