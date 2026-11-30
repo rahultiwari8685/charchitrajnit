@@ -171,8 +171,6 @@ const generateUniqueCategorySlug = async (name, translations, excludeId = null) 
   }
 };
 
-
-
 const applyCategoryTranslation = (category, lang = "en") => {
   const item =
     typeof category.toObject === "function"
