@@ -34,13 +34,15 @@ const advertisementSchema = new mongoose.Schema(
       default: "",
     },
 
-    position: {
+     position: {
       type: String,
       enum: [
         "homepage_top",
         "homepage_middle",
         "homepage_bottom",
         "sidebar",
+        "sidebar_left",
+        "sidebar_right",
         "article_top",
         "article_middle",
         "article_bottom",

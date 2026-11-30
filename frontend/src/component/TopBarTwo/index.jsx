@@ -658,7 +658,7 @@ const TopBarTwo = () => {
                 <FontAwesome name="newspaper-o" />
                 <span>Subscribe</span>
               </NavLink>
-              {/* YouTube dropdown */}
+             
               <div
                 style={{ position: "relative", flexShrink: 0 }}
                 onMouseEnter={() => setShowYoutubeMenu(true)}
