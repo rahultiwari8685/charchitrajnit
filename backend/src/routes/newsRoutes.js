@@ -105,7 +105,7 @@ router.post("/auto-save", upload.single("thumbnail"), autoSaveNews);
 router.get("/getAllNews", getNews);
 router.get("/getAllDraftNews", getAllDraftNews);
 router.get("/getScheduleNews", getScheduleNews);
-router.get("/category/:categoryId", getAllNewsByCategory);
+router.get("/:categoryId", getAllNewsByCategory);
 router.get("/slug/:slug", getNewsBySlug);
 router.get("/id/:id", getNewsById);
 router.get("/getAllNewsByAuthorId/:authorId", getAllNewsByAuthorId);
