@@ -37,10 +37,6 @@ const router = createBrowserRouter([
         index: true,
         element: <HomeTwo />,
       },
-      // {
-      //   path: "category/:categoryId",
-      //   element: <Category />,
-      // },
       { path: "/login", element: <SubscriberLogin /> },
       { path: "/register", element: <SubscriberRegister /> },
       { path: "/search", element: <SearchNews /> },
@@ -48,26 +44,26 @@ const router = createBrowserRouter([
       { path: "/gallery", element: <Gallery /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/epaper/read/:id", element: <EpaperReader /> },
-      {
-        path: "business",
-        element: <HomeTwoBusiness />,
-      },
-      {
-        path: "entertainment",
-        element: <HomeTwoEntertainment />,
-      },
-      {
-        path: "features",
-        element: <HomeTwoFeature />,
-      },
-      {
-        path: "trending",
-        element: <HomeTwoTrending />,
-      },
-      {
-        path: "sports",
-        element: <HomeTwoSports />,
-      },
+      // {
+      //   path: "business",
+      //   element: <HomeTwoBusiness />,
+      // },
+      // {
+      //   path: "entertainment",
+      //   element: <HomeTwoEntertainment />,
+      // },
+      // {
+      //   path: "features",
+      //   element: <HomeTwoFeature />,
+      // },
+      // {
+      //   path: "trending",
+      //   element: <HomeTwoTrending />,
+      // },
+      // {
+      //   path: "sports",
+      //   element: <HomeTwoSports />,
+      // },
       {
         path: "about",
         element: <About />,
@@ -86,44 +82,44 @@ const router = createBrowserRouter([
         path: "/:categorySlug/:slug",
         element: <Post1 />,
       },
-      {
-        path: "post2",
-        element: <HomeTwoPost2 />,
-      },
-      {
-        path: "post3",
-        element: <HomeTwoPost3 />,
-      },
-      {
-        path: "video_post1",
-        element: <HomeTwoVideoPost1 />,
-      },
-      {
-        path: "video_post2",
-        element: <HomeTwoVideoPost2 />,
-      },
-      {
-        path: "video_post3",
-        element: <HomeTwoVideoPost3 />,
-      },
-      {
-        path: "audio_post1",
-        element: <HomeTwoAudioPost1 />,
-      },
-      {
-        path: "audio_post2",
-        element: <HomeTwoAudioPost2 />,
-      },
-      {
-        path: "audio_post3",
-        element: <HomeTwoAudioPost3 />,
-      },
+      // {
+      //   path: "post2",
+      //   element: <HomeTwoPost2 />,
+      // },
+      // {
+      //   path: "post3",
+      //   element: <HomeTwoPost3 />,
+      // },
+      // {
+      //   path: "video_post1",
+      //   element: <HomeTwoVideoPost1 />,
+      // },
+      // {
+      //   path: "video_post2",
+      //   element: <HomeTwoVideoPost2 />,
+      // },
+      // {
+      //   path: "video_post3",
+      //   element: <HomeTwoVideoPost3 />,
+      // },
+      // {
+      //   path: "audio_post1",
+      //   element: <HomeTwoAudioPost1 />,
+      // },
+      // {
+      //   path: "audio_post2",
+      //   element: <HomeTwoAudioPost2 />,
+      // },
+      // {
+      //   path: "audio_post3",
+      //   element: <HomeTwoAudioPost3 />,
+      // },
     
 
-      {
-        path: "left_post2",
-        element: <HomeTwoLeftPost2 />,
-      },
+      // {
+      //   path: "left_post2",
+      //   element: <HomeTwoLeftPost2 />,
+      // },
       {
         path: ":categorySlug",
         element: <Category />,
