@@ -7,6 +7,10 @@ import NotificationToken from "../models/NotificationToken.js";
 import { TranslationServiceClient } from "@google-cloud/translate";
 import Category from "../models/Category.js";
 
+import path from "path";
+import fs from "fs";
+import sharp from "sharp";
+
 const parseISTDateTime = (value) => {
   if (!value) return null;
   return new Date(`${value}+05:30`);
@@ -1451,6 +1455,31 @@ export const getMostViewedLast24Hours = async (req, res) => {
 //   }
 // };
 
+export const getOgImage = async (req, res) => {
+  try {
+    const filename = path.basename(req.params.filename || "");
+    const filePath = path.resolve(process.cwd(), "uploads", "images", filename);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).send("Image not found");
+    }
+
+    const buffer = await sharp(filePath)
+      .resize(1200, 630, { fit: "cover", position: "center" })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+
+    res.set({
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+    });
+    return res.send(buffer);
+  } catch (error) {
+    console.error("OG Image Error:", error);
+    return res.status(500).send("Unable to process image");
+  }
+};
+
 export const shareNews = async (req, res) => {
   try {
     const news = await News.findOne({
@@ -1466,11 +1495,11 @@ export const shareNews = async (req, res) => {
     const frontendUrl = `https://charchitrajnit.com/${categorySlug}/${news.slug}`;
     const sharePageUrl = `https://api.charchitrajnit.com/api/news/share/${news.slug}`;
 
-    let image = "https://charchitrajnit.com/default-news-image.jpg";
+  let image = "https://charchitrajnit.com/default-news-image.jpg";
     if (news.thumbnail) {
       image = news.thumbnail.startsWith("http")
         ? news.thumbnail
-        : `https://api.charchitrajnit.com/uploads/images/${encodeURIComponent(news.thumbnail)}`;
+        : `https://api.charchitrajnit.com/api/news/og-image/${encodeURIComponent(news.thumbnail)}`;
     }
 
     return res.render("share", {
@@ -1715,6 +1744,9 @@ export const newsMeta = async (req, res) => {
     res.status(500).send(error.message);
   }
 };
+
+
+
 
 
 export const searchNews = async (req, res) => {
