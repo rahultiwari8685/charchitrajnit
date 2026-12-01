@@ -165,7 +165,6 @@ function Post1() {
     }
   };
 
-
   const handleInstagramShare = async () => {
     // Open Instagram in a new tab
     const instagramWindow = window.open(

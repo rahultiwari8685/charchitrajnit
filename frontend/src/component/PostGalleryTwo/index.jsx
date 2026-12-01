@@ -378,11 +378,11 @@ const PostGalleryTwo = () => {
 
   const videoCategory = videoNews?.categories?.[0];
 
- const videoCategoryUrl = videoCategory
-  ? `/${getCategorySlug(videoCategory)}`
-  : "#";
+  const videoCategoryUrl = videoCategory
+    ? `/${getCategorySlug(videoCategory)}`
+    : "#";
 
-const videoNewsUrl = getNewsUrl(videoNews);
+  const videoNewsUrl = getNewsUrl(videoNews);
 
   const openVideo = () => {
     if (!youtubeId) return;
@@ -508,7 +508,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                   }}
                                 >
                                   <Link
-  to={getNewsUrl(item)}
+                                    to={getNewsUrl(item)}
                                     style={{
                                       display: "block",
                                       width: "100%",
@@ -517,7 +517,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                       textDecoration: "none",
                                     }}
                                   >
-                                    {/* IMAGE */}
+                                  
                                     <img
                                       src={`${API}/uploads/images/${image}`}
                                       alt={item.title || "News"}
@@ -529,7 +529,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                       }}
                                     />
 
-                                    {/* PREMIUM DARK GRADIENT */}
+                                   
                                     <div
                                       style={{
                                         position: "absolute",
@@ -540,7 +540,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                       }}
                                     />
 
-                                    {/* NEWS CONTENT */}
+                                   
                                     <div
                                       style={{
                                         position: "absolute",
@@ -551,7 +551,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                         color: "#fff",
                                       }}
                                     >
-                                      {/* CATEGORY + DATE */}
+                                    
                                       <div
                                         style={{
                                           display: "flex",
@@ -562,7 +562,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                           flexWrap: "wrap",
                                         }}
                                       >
-                                        {/* CATEGORY */}
+                                    
                                         <span
                                           style={{
                                             display: "inline-flex",
@@ -585,7 +585,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                             "News"}
                                         </span>
 
-                                        {/* DATE */}
+                                  
                                         <span
                                           style={{
                                             display: "inline-flex",
@@ -602,35 +602,16 @@ const videoNewsUrl = getNewsUrl(videoNews);
 
                                           {item.createdAt
                                             ? new Date(
-                                                item.createdAt,
-                                              ).toLocaleDateString("en-IN", {
-                                                day: "numeric",
-                                                month: "short",
-                                                year: "numeric",
-                                              })
+                                              item.createdAt,
+                                            ).toLocaleDateString("en-IN", {
+                                              day: "numeric",
+                                              month: "short",
+                                              year: "numeric",
+                                            })
                                             : ""}
                                         </span>
                                       </div>
-                                      {/* TITLE */}
-                                      {/* <h2
-                                        style={{
-                                          margin: "0 0 8px 0",
-                                          padding: 0,
-                                          color: "#fff",
-                                          fontSize: "clamp(20px, 2.2vw, 28px)",
-                                          lineHeight: "1.18",
-                                          fontWeight: "800",
-                                          letterSpacing: "-0.2px",
-                                          textShadow:
-                                            "0 2px 5px rgba(0,0,0,0.5)",
-                                          display: "-webkit-box",
-                                          WebkitLineClamp: 3,
-                                          WebkitBoxOrient: "vertical",
-                                          overflow: "hidden",
-                                        }}
-                                      >
-                                        {item.title || "Latest News"}
-                                      </h2> */}
+                                    
 
                                       <h2
                                         style={{
@@ -653,7 +634,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                                         {item.title || "Latest News"}
                                       </h2>
 
-                                      {/* SHORT DESCRIPTION */}
+                                    
                                       {item.description && (
                                         <p
                                           style={{
@@ -699,10 +680,10 @@ const videoNewsUrl = getNewsUrl(videoNews);
                           </div>
                         )}
 
-                      
+
                         {sliderNews.length > 1 && (
                           <>
-                            {/* PREVIOUS */}
+                           
                             <button
                               className="hero-news-prev"
                               type="button"
@@ -732,7 +713,7 @@ const videoNewsUrl = getNewsUrl(videoNews);
                               ❮
                             </button>
 
-                            {/* NEXT */}
+                         
                             <button
                               className="hero-news-next"
                               type="button"
@@ -793,11 +774,11 @@ const videoNewsUrl = getNewsUrl(videoNews);
                 </div>
                 {textNews.length > 0 ? (
                   textNews.map((item, i) => {
-                   const newsUrl = getNewsUrl(item);
+                    const newsUrl = getNewsUrl(item);
 
-const category = item.categories?.[0];
+                    const category = item.categories?.[0];
 
-const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
+                    const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
 
                     const image = item.thumbnail
                       ? `${API}/uploads/images/${item.thumbnail}`
@@ -808,7 +789,7 @@ const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
                         key={item._id}
                         className="single_post type14 widgets_small"
                       >
-                     
+
                         <div className="post_img">
                           <div className="img_wrap">
                             <Link to={newsUrl}>
@@ -825,7 +806,7 @@ const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
                           </div>
                         </div>
 
-                      
+
                         <div className="single_post_text">
                           <h4>
                             <Link to={newsUrl}>
@@ -1033,7 +1014,7 @@ const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
                       <p className="mb-0">Loading latest news...</p>
                     ) : latestNews.length > 0 ? (
                       latestNews.map((item, index) => {
-                     const newsUrl = getNewsUrl(item);
+                        const newsUrl = getNewsUrl(item);
 
                         const image = item.thumbnail
                           ? `${API}/uploads/images/${item.thumbnail}`
@@ -1050,7 +1031,7 @@ const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
                                 alignItems: "center",
                               }}
                             >
-                            
+
 
                               <div
                                 style={{

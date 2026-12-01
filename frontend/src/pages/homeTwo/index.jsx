@@ -129,7 +129,6 @@ function HomeTwo() {
         <div className="container">
           <div className="row">
             <div className="col-md-6 col-xl-3">
-              {/* <WidgetTabTwo className="sm-mt0 md-mt0" /> */}
               <WidgetTabTwo categoryId={categoryId} className="sm-mt0 md-mt0" />
             </div>
             <div className="col-md-6 col-xl-5 d-lg-none d-xl-block">
@@ -141,15 +140,11 @@ function HomeTwo() {
           </div>
         </div>
       </div>
+
       <div className="mix_elements">
         <div className="container">
           <div className="row">
             <div className="col-xl-8 col-md-12">
-              {/* <div className="banner_area mb30 xs-mt60">
-                <Link to="/">
-                  <img src={banner3} alt="banner3" />
-                </Link>
-              </div> */}
 
               {bannerMiddle && (
                 <div
@@ -202,6 +197,7 @@ function HomeTwo() {
                 </div>
               </div>
             </div>
+
             <div className="col-xl-4 d-md-none d-xl-block col-md-12">
               <div className="row">
                 <div className="col-md-6 col-lg-12">
@@ -215,6 +211,7 @@ function HomeTwo() {
                 </div>
               </div>
             </div>
+            
           </div>
         </div>
       </div>

@@ -125,9 +125,9 @@ const generateGoogleTranslations = async ({ title, subtitle, content }) => {
 
       console.log(
         `Translation completed: hi -> ${target} | ` +
-          `title=${Boolean(translations[target].title)} | ` +
-          `subtitle=${Boolean(translations[target].subtitle)} | ` +
-          `content=${Boolean(translations[target].content)}`,
+        `title=${Boolean(translations[target].title)} | ` +
+        `subtitle=${Boolean(translations[target].subtitle)} | ` +
+        `content=${Boolean(translations[target].content)}`,
       );
     } catch (error) {
       console.error(`Google Translation failed for ${target}:`);
@@ -175,7 +175,7 @@ export const createNews = async (req, res) => {
       slug,
       type,
       scheduledAt,
-       thumbnailCaption,
+      thumbnailCaption,
     } = req.body;
 
     let categories = [];
@@ -190,9 +190,9 @@ export const createNews = async (req, res) => {
       .filter((id) => mongoose.Types.ObjectId.isValid(id))
       .map((id) => new mongoose.Types.ObjectId(id));
 
-   
 
- const scheduledDate = parseISTDateTime(scheduledAt);
+
+    const scheduledDate = parseISTDateTime(scheduledAt);
 
     const existingNews = await News.findOne({
       title: title.trim(),
@@ -267,8 +267,8 @@ export const createNews = async (req, res) => {
 
       ...(slug && slug.trim()
         ? {
-            slug: slug.trim(),
-          }
+          slug: slug.trim(),
+        }
         : {}),
 
       videoType: video_type,
@@ -277,11 +277,11 @@ export const createNews = async (req, res) => {
 
       type: Number(type),
 
-  scheduledAt: Number(type) === 3 ? scheduledDate : null,
+      scheduledAt: Number(type) === 3 ? scheduledDate : null,
 
-publishedAt: Number(type) === 1 ? new Date() : null,
+      publishedAt: Number(type) === 1 ? new Date() : null,
 
-isScheduled: Number(type) === 3,
+      isScheduled: Number(type) === 3,
 
       thumbnail: req.file?.filename || "",
       thumbnailCaption: thumbnailCaption || '',
@@ -707,7 +707,7 @@ export const updateNews = async (req, res) => {
       slug,
       type,
       scheduledAt,
-        thumbnailCaption,
+      thumbnailCaption,
     } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -769,7 +769,7 @@ export const updateNews = async (req, res) => {
 
     console.log("========================================");
 
-   const scheduledDate = parseISTDateTime(scheduledAt);
+    const scheduledDate = parseISTDateTime(scheduledAt);
 
     news.title = title || "";
 
@@ -790,24 +790,24 @@ export const updateNews = async (req, res) => {
       news.slug = slug.trim();
     }
 
-  if (type !== undefined) {
-  const newType = Number(type);
+    if (type !== undefined) {
+      const newType = Number(type);
 
-  // Set publication date only when the news becomes published
-  if (newType === 1 && news.type !== 1 && !news.publishedAt) {
-    news.publishedAt = new Date();
-  }
+      // Set publication date only when the news becomes published
+      if (newType === 1 && news.type !== 1 && !news.publishedAt) {
+        news.publishedAt = new Date();
+      }
 
-  news.type = newType;
-  news.isScheduled = newType === 3;
+      news.type = newType;
+      news.isScheduled = newType === 3;
 
-  // Clear scheduled date when it is no longer scheduled
-  if (newType !== 3) {
-    news.scheduledAt = null;
-  } else {
-    news.scheduledAt = scheduledDate;
-  }
-}
+      // Clear scheduled date when it is no longer scheduled
+      if (newType !== 3) {
+        news.scheduledAt = null;
+      } else {
+        news.scheduledAt = scheduledDate;
+      }
+    }
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -1038,8 +1038,8 @@ export const autoSaveNews = async (req, res) => {
 
         ...(slug && slug.trim()
           ? {
-              slug: slug.trim(),
-            }
+            slug: slug.trim(),
+          }
           : {}),
 
         categories: parsedCategories,
@@ -1418,22 +1418,60 @@ export const getMostViewedLast24Hours = async (req, res) => {
   }
 };
 
+// export const shareNews = async (req, res) => {
+//   try {
+//     const news = await News.findOne({
+//       slug: req.params.slug,
+//       type: 1,
+//     });
+
+//     if (!news) {
+//       return res.status(404).send("News not found");
+//     }
+
+//     const frontendUrl = `https://www.charchitrajnit.com/news/${news.slug}`;
+
+//     const image = news.thumbnail
+//       ? `https://api.charchitrajnit.com/uploads/images/${news.thumbnail}`
+//       : "";
+
+//     return res.render("share", {
+//       title: news.title || "Charchit Rajnit",
+//       description:
+//         news.subtitle ||
+//         news.metaDescription ||
+//         "Latest news from Charchit Rajnit",
+//       image,
+//       url: frontendUrl,
+//       frontendUrl,
+//     });
+//   } catch (error) {
+//     console.error("shareNews error:", error);
+//     return res.status(500).send("Unable to load news");
+//   }
+// };
+
 export const shareNews = async (req, res) => {
   try {
     const news = await News.findOne({
       slug: req.params.slug,
       type: 1,
-    });
+    }).populate("categories", "slug name");
 
     if (!news) {
       return res.status(404).send("News not found");
     }
 
-    const frontendUrl = `https://www.charchitrajnit.com/news/${news.slug}`;
+    const categorySlug = news.categories?.[0]?.slug || "news";
+    const frontendUrl = `https://charchitrajnit.com/${categorySlug}/${news.slug}`;
+    const sharePageUrl = `https://api.charchitrajnit.com/api/news/share/${news.slug}`;
 
-    const image = news.thumbnail
-      ? `https://api.charchitrajnit.com/uploads/images/${news.thumbnail}`
-      : "";
+    let image = "https://charchitrajnit.com/default-news-image.jpg";
+    if (news.thumbnail) {
+      image = news.thumbnail.startsWith("http")
+        ? news.thumbnail
+        : `https://api.charchitrajnit.com/uploads/images/${encodeURIComponent(news.thumbnail)}`;
+    }
 
     return res.render("share", {
       title: news.title || "Charchit Rajnit",
@@ -1442,7 +1480,7 @@ export const shareNews = async (req, res) => {
         news.metaDescription ||
         "Latest news from Charchit Rajnit",
       image,
-      url: frontendUrl,
+      url: sharePageUrl,
       frontendUrl,
     });
   } catch (error) {
@@ -1450,6 +1488,7 @@ export const shareNews = async (req, res) => {
     return res.status(500).send("Unable to load news");
   }
 };
+
 
 export const getLiveStatus = async (req, res) => {
   try {
@@ -1519,100 +1558,164 @@ export const getLiveStatus = async (req, res) => {
   }
 };
 
+// export const newsMeta = async (req, res) => {
+//   try {
+//     const news = await News.findOne({
+//       slug: req.params.slug,
+
+//       type: 1,
+//     });
+
+//     if (!news) {
+//       return res.status(404).send("News not found");
+//     }
+
+//     const image = `https://api.charchitrajnit.com/uploads/images/${news.thumbnail}`;
+
+//     const url = `https://charchitrajnit.com/news/${news.slug}`;
+
+//     res.send(`
+// <!DOCTYPE html>
+// <html lang="en">
+
+// <head>
+
+// <meta charset="UTF-8">
+
+// <title>${news.title}</title>
+
+// <meta
+//   name="description"
+//   content="${news.subtitle || ""}"
+// >
+
+// <meta
+//   property="og:type"
+//   content="article"
+// >
+
+// <meta
+//   property="og:title"
+//   content="${news.title}"
+// >
+
+// <meta
+//   property="og:description"
+//   content="${news.subtitle || ""}"
+// >
+
+// <meta
+//   property="og:image"
+//   content="${image}"
+// >
+
+// <meta
+//   property="og:url"
+//   content="${url}"
+// >
+
+// <meta
+//   name="twitter:card"
+//   content="summary_large_image"
+// >
+
+// <meta
+//   name="twitter:title"
+//   content="${news.title}"
+// >
+
+// <meta
+//   name="twitter:description"
+//   content="${news.subtitle || ""}"
+// >
+
+// <meta
+//   name="twitter:image"
+//   content="${image}"
+// >
+
+// <script>
+// window.location.href="${url}";
+// </script>
+
+// </head>
+
+// <body>
+
+// Redirecting...
+
+// </body>
+
+// </html>
+// `);
+//   } catch (error) {
+//     res.status(500).send(error.message);
+//   }
+// };
+
 export const newsMeta = async (req, res) => {
   try {
     const news = await News.findOne({
       slug: req.params.slug,
-
       type: 1,
-    });
+    }).populate("categories", "slug name");
 
     if (!news) {
       return res.status(404).send("News not found");
     }
 
-    const image = `https://api.charchitrajnit.com/uploads/images/${news.thumbnail}`;
+    const escapeHtml = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
-    const url = `https://charchitrajnit.com/news/${news.slug}`;
+    const categorySlug = news.categories?.[0]?.slug || "news";
+    const frontendUrl = `https://charchitrajnit.com/${categorySlug}/${news.slug}`;
 
-    res.send(`
-<!DOCTYPE html>
+    let image = "https://charchitrajnit.com/default-news-image.jpg";
+    if (news.thumbnail) {
+      image = news.thumbnail.startsWith("http")
+        ? news.thumbnail
+        : `https://api.charchitrajnit.com/uploads/images/${encodeURIComponent(news.thumbnail)}`;
+    }
+
+    const title = escapeHtml(news.title || "Charchit Rajnit");
+    const description = escapeHtml(
+      news.subtitle || news.metaDescription || "Latest news from Charchit Rajnit"
+    );
+
+    res.send(`<!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<title>${news.title}</title>
-
-<meta
-  name="description"
-  content="${news.subtitle || ""}"
->
-
-<meta
-  property="og:type"
-  content="article"
->
-
-<meta
-  property="og:title"
-  content="${news.title}"
->
-
-<meta
-  property="og:description"
-  content="${news.subtitle || ""}"
->
-
-<meta
-  property="og:image"
-  content="${image}"
->
-
-<meta
-  property="og:url"
-  content="${url}"
->
-
-<meta
-  name="twitter:card"
-  content="summary_large_image"
->
-
-<meta
-  name="twitter:title"
-  content="${news.title}"
->
-
-<meta
-  name="twitter:description"
-  content="${news.subtitle || ""}"
->
-
-<meta
-  name="twitter:image"
-  content="${image}"
->
-
-<script>
-window.location.href="${url}";
-</script>
-
+  <meta charset="UTF-8">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Charchit Rajnit">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${image}">
+  <meta property="og:image:secure_url" content="${image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="${frontendUrl}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${image}">
+  <script>
+    window.location.replace("${frontendUrl}");
+  </script>
 </head>
-
-<body>
-
-Redirecting...
-
-</body>
-
-</html>
-`);
+<body>Redirecting...</body>
+</html>`);
   } catch (error) {
     res.status(500).send(error.message);
   }
 };
+
 
 export const searchNews = async (req, res) => {
   try {
