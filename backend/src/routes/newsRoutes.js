@@ -92,6 +92,7 @@ import {
   searchNews,
   getScheduleNews,
   getMostViewedLast24Hours,
+  shareNews,
 } from "../controllers/newsController.js";
 
 const router = express.Router();
@@ -114,6 +115,7 @@ router.get("/getAllNewsByAuthorId/:authorId", getAllNewsByAuthorId);
 router.delete("/deleteNews/:id", deleteNews);
 router.post("/view/:id", increaseView);
 router.post("/share/:id", increaseShare);
+router.get("/share/:slug", shareNews);
 router.get("/previous-next/:id", previousNextNews);
 
 // News categories
