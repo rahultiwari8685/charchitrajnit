@@ -472,10 +472,7 @@ const MainMenuTwo = () => {
   return `/${slug}`;
 };
 
-  return (
-
-
-    
+  return ( 
     <>
       <style>{mainMenuResponsiveCSS}</style>
 
@@ -561,11 +558,11 @@ const MainMenuTwo = () => {
                                 <ul className="dropdown-menu" role="menu">
                                   {children.map((child) => (
                                     <li key={child._id}>
-                                      <NavLink to={`/category/${child._id}`}>
-                                        {/* {child.name} */}
-                                        {/* {getCategoryName(child)} */}
+
+                                      <NavLink to={getCategoryUrl(child)}>
                                         {child.name}
                                       </NavLink>
+
                                     </li>
                                   ))}
                                 </ul>
@@ -575,8 +572,6 @@ const MainMenuTwo = () => {
                                 to={getCategoryUrl(parent)}
                                 className="menu-dropdown"
                               >
-                                {/* {parent.name} */}
-                                {/* {getCategoryName(parent)} */}
                                 {parent.name}
                               </NavLink>
                             )}
@@ -616,8 +611,7 @@ const MainMenuTwo = () => {
                                     <ul className="dropdown-menu">
                                       {children.map((child) => (
                                         <li key={child._id}>
-                                          <NavLink to={`/category/${child._id}`}>
-                                            {/* {child.name} */}
+                                          <NavLink to={getCategoryUrl(child)}>
                                             {child.name}
                                           </NavLink>
                                         </li>
