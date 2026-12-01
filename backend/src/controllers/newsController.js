@@ -5,7 +5,7 @@ import NewsView from "../models/NewsView.js";
 import { sendNotification } from "../services/sendNotification.js";
 import NotificationToken from "../models/NotificationToken.js";
 import { TranslationServiceClient } from "@google-cloud/translate";
-
+import Category from "../models/Category.js";
 
 const parseISTDateTime = (value) => {
   if (!value) return null;
@@ -484,38 +484,107 @@ export const getScheduleNews = async (req, res) => {
   }
 };
 
+// export const getAllNewsByCategory = async (req, res) => {
+//   try {
+//     const { categoryId } = req.params;
+
+//     const { page = 1, limit = 6 } = req.query;
+
+//     const lang = getLanguage(req);
+
+//     /*
+//       |--------------------------------------------------------------------------
+//       | Validate Category
+//       |--------------------------------------------------------------------------
+//       */
+
+//     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+//       return res.status(400).json({
+//         status: false,
+//         message: "Invalid category ID",
+//       });
+//     }
+
+//     const pageNumber = parseInt(page);
+
+//     const limitNumber = parseInt(limit);
+
+//     const skip = (pageNumber - 1) * limitNumber;
+
+//     const query = {
+//       categories: {
+//         $in: [categoryId],
+//       },
+
+//       type: 1,
+//     };
+
+//     const news = await News.find(query)
+//       .populate("categories", "name slug _id")
+//       .sort({
+//         createdAt: -1,
+//       })
+//       .skip(skip)
+//       .limit(limitNumber);
+
+//     const translatedNews = news.map((item) => applyTranslation(item, lang));
+
+//     const total = await News.countDocuments(query);
+
+//     return res.status(200).json({
+//       status: true,
+
+//       totalPages: Math.ceil(total / limitNumber),
+
+//       total,
+
+//       data: translatedNews,
+//     });
+//   } catch (error) {
+//     console.error("Get News By Category Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
 export const getAllNewsByCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
-
     const { page = 1, limit = 6 } = req.query;
-
     const lang = getLanguage(req);
 
-    /*
-      |--------------------------------------------------------------------------
-      | Validate Category
-      |--------------------------------------------------------------------------
-      */
+    let resolvedCategoryId = null;
 
-    if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-      return res.status(400).json({
-        status: false,
-        message: "Invalid category ID",
-      });
+    if (mongoose.Types.ObjectId.isValid(categoryId)) {
+      resolvedCategoryId = categoryId;
+    } else {
+      // Look up category by slug (case-insensitive)
+      const category = await Category.findOne({
+        slug: { $regex: `^${categoryId}$`, $options: "i" },
+      }).select("_id");
+
+      if (!category) {
+        return res.status(404).json({
+          status: false,
+          message: "Category not found",
+          data: [],
+        });
+      }
+
+      resolvedCategoryId = category._id;
     }
 
     const pageNumber = parseInt(page);
-
     const limitNumber = parseInt(limit);
-
     const skip = (pageNumber - 1) * limitNumber;
 
     const query = {
       categories: {
-        $in: [categoryId],
+        $in: [resolvedCategoryId],
       },
-
       type: 1,
     };
 
@@ -528,16 +597,12 @@ export const getAllNewsByCategory = async (req, res) => {
       .limit(limitNumber);
 
     const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     const total = await News.countDocuments(query);
 
     return res.status(200).json({
       status: true,
-
       totalPages: Math.ceil(total / limitNumber),
-
       total,
-
       data: translatedNews,
     });
   } catch (error) {
