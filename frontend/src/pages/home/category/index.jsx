@@ -18,7 +18,7 @@ import banner2 from "../../../assets/img/ad/ad-2.jpg";
 const API = "https://api.charchitrajnit.com";
 
 function Category() {
-  const { categoryId } = useParams();
+  const { categorySlug } = useParams();
 
   const { t, i18n } = useTranslation();
 
@@ -28,7 +28,7 @@ function Category() {
  const [banners, setBanners] = useState({});
   useEffect(() => {
     fetchCategoryNews();
-  }, [categoryId, i18n.resolvedLanguage]);
+  }, [categorySlug, i18n.resolvedLanguage]);
 
   const fetchCategoryNews = async () => {
     try {
@@ -37,7 +37,7 @@ function Category() {
       const language = i18n.resolvedLanguage || "en";
 
       const res = await fetch(
-        `${API}/api/news/category/${categoryId}?page=1&limit=26&lang=${language}`,
+        `${API}/api/news/category/${categorySlug}?page=1&limit=26&lang=${language}`,
       );
 
       const data = await res.json();
@@ -49,7 +49,7 @@ function Category() {
 
         if (data.data.length > 0) {
           const currentCategory = data.data[0].categories?.find(
-            (cat) => cat._id === categoryId,
+            (cat) => cat.slug === categorySlug,
           );
 
           setCategoryName(
@@ -132,7 +132,7 @@ function Category() {
 
             {/* Right Side */}
             <div className="col-md-6 col-lg-4">
-              <WidgetTab categoryId={categoryId} />
+              <WidgetTab categorySlug={categorySlug} />
   <div className="banner2 mb30">
                 {banners.sidebar && (
                   <a

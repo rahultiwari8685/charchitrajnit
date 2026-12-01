@@ -174,7 +174,7 @@
 //                           {children.length > 0 ? (
 //                             <>
 //                               <NavLink
-//                                 to={`/category/${parent._id}`}
+//                                 to={getCategoryUrl(parent)}
 //                                 className="menu-dropdown"
 //                               >
 //                                 {/* {parent.name} */}
@@ -196,7 +196,7 @@
 //                             </>
 //                           ) : (
 //                             <NavLink
-//                               to={`/category/${parent._id}`}
+//                               to={getCategoryUrl(parent)}
 //                               className="menu-dropdown"
 //                             >
 //                               {parent.name}
@@ -230,7 +230,7 @@
 //                                   children.length > 0 ? "dropdown-submenu" : ""
 //                                 }
 //                               >
-//                                 <NavLink to={`/category/${parent._id}`}>
+//                                 <NavLink to={getCategoryUrl(parent)}>
 //                                   {parent.name}
 //                                 </NavLink>
 
@@ -465,7 +465,17 @@ const MainMenuTwo = () => {
   const visibleMenus = parentMenus.slice(0, 8);
   const moreMenus = parentMenus.slice(10);
 
+  const getCategoryUrl = (item) => {
+  const slug =
+    item.slug ||
+    encodeURIComponent(item.name.trim().toLowerCase().replace(/\s+/g, "-"));
+  return `/${slug}`;
+};
+
   return (
+
+
+    
     <>
       <style>{mainMenuResponsiveCSS}</style>
 
@@ -541,7 +551,7 @@ const MainMenuTwo = () => {
                             {children.length > 0 ? (
                               <>
                                 <NavLink
-                                  to={`/category/${parent._id}`}
+                                  to={getCategoryUrl(parent)}
                                   className="menu-dropdown"
                                 >
                                   {parent.name}
@@ -562,7 +572,7 @@ const MainMenuTwo = () => {
                               </>
                             ) : (
                               <NavLink
-                                to={`/category/${parent._id}`}
+                                to={getCategoryUrl(parent)}
                                 className="menu-dropdown"
                               >
                                 {/* {parent.name} */}
@@ -597,7 +607,7 @@ const MainMenuTwo = () => {
                                     children.length > 0 ? "dropdown-submenu" : ""
                                   }
                                 >
-                                  <NavLink to={`/category/${parent._id}`}>
+                                  <NavLink to={getCategoryUrl(parent)}>
                                     {parent.name}
                                   </NavLink>
 

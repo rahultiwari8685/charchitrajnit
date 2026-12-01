@@ -37,10 +37,10 @@ const router = createBrowserRouter([
         index: true,
         element: <HomeTwo />,
       },
-      {
-        path: "category/:categoryId",
-        element: <Category />,
-      },
+      // {
+      //   path: "category/:categoryId",
+      //   element: <Category />,
+      // },
       { path: "/login", element: <SubscriberLogin /> },
       { path: "/register", element: <SubscriberRegister /> },
       { path: "/search", element: <SearchNews /> },
@@ -118,9 +118,15 @@ const router = createBrowserRouter([
         path: "audio_post3",
         element: <HomeTwoAudioPost3 />,
       },
+    
+
       {
         path: "left_post2",
         element: <HomeTwoLeftPost2 />,
+      },
+      {
+        path: ":categorySlug",
+        element: <Category />,
       },
     ],
   },
