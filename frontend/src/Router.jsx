@@ -76,8 +76,7 @@ const router = createBrowserRouter([
         path: "contact",
         element: <Contact />,
       },
-    
-
+  
       {
         path: "/:categorySlug/:slug",
         element: <Post1 />,

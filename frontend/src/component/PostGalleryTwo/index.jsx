@@ -14,7 +14,6 @@ const PostGalleryTwo = () => {
 
   const API = "https://api.charchitrajnit.com";
 
-  // Uttar Pradesh category ID
   const UP_CATEGORY_ID = "6af53808f184665e5b29483f";
   const NATIONAL_CATEGORY_ID = "6af5384ef184665e5b294851";
 
@@ -79,6 +78,23 @@ const PostGalleryTwo = () => {
     } finally {
       setLiveLoading(false);
     }
+  };
+
+
+  const getCategorySlug = (category) => {
+    if (!category) return "news";
+    return (
+      category.slug ||
+      encodeURIComponent(
+        (category.name || "news").trim().toLowerCase().replace(/\s+/g, "-")
+      )
+    );
+  };
+
+  const getNewsUrl = (item) => {
+    if (!item?.slug) return "#";
+    const category = item.categories?.[0] || item.category;
+    return `/${getCategorySlug(category)}/${item.slug}`;
   };
 
   const getYoutubeId = (url) => {
@@ -362,11 +378,11 @@ const PostGalleryTwo = () => {
 
   const videoCategory = videoNews?.categories?.[0];
 
-  const videoCategoryUrl = videoCategory?.slug
-    ? `/category/${videoCategory.slug}`
-    : "#";
+ const videoCategoryUrl = videoCategory
+  ? `/${getCategorySlug(videoCategory)}`
+  : "#";
 
-  const videoNewsUrl = videoNews?.slug ? `/news/${videoNews.slug}` : "#";
+const videoNewsUrl = getNewsUrl(videoNews);
 
   const openVideo = () => {
     if (!youtubeId) return;
@@ -416,7 +432,6 @@ const PostGalleryTwo = () => {
                           background: "#000",
                         }}
                       >
-                        {/* LIVE BADGE */}
                         <div
                           style={{
                             position: "absolute",
@@ -493,7 +508,7 @@ const PostGalleryTwo = () => {
                                   }}
                                 >
                                   <Link
-                                    to={`/news/${item.slug}`}
+  to={getNewsUrl(item)}
                                     style={{
                                       display: "block",
                                       width: "100%",
@@ -684,7 +699,7 @@ const PostGalleryTwo = () => {
                           </div>
                         )}
 
-                        {/* SLIDER BUTTONS */}
+                      
                         {sliderNews.length > 1 && (
                           <>
                             {/* PREVIOUS */}
@@ -778,13 +793,11 @@ const PostGalleryTwo = () => {
                 </div>
                 {textNews.length > 0 ? (
                   textNews.map((item, i) => {
-                    const newsUrl = `/news/${item.slug}`;
+                   const newsUrl = getNewsUrl(item);
 
-                    const category = item.categories?.[0];
+const category = item.categories?.[0];
 
-                    const categoryUrl = category?.slug
-                      ? `/category/${category.slug}`
-                      : "#";
+const categoryUrl = category ? `/${getCategorySlug(category)}` : "#";
 
                     const image = item.thumbnail
                       ? `${API}/uploads/images/${item.thumbnail}`
@@ -795,7 +808,7 @@ const PostGalleryTwo = () => {
                         key={item._id}
                         className="single_post type14 widgets_small"
                       >
-                        {/* IMAGE */}
+                     
                         <div className="post_img">
                           <div className="img_wrap">
                             <Link to={newsUrl}>
@@ -812,7 +825,7 @@ const PostGalleryTwo = () => {
                           </div>
                         </div>
 
-                        {/* CONTENT */}
+                      
                         <div className="single_post_text">
                           <h4>
                             <Link to={newsUrl}>
@@ -894,7 +907,6 @@ const PostGalleryTwo = () => {
                       </span>
                     </div>
 
-                    {/* QUESTION */}
 
                     <h5
                       style={{
@@ -907,7 +919,6 @@ const PostGalleryTwo = () => {
                       {activePoll.question}
                     </h5>
 
-                    {/* OPTIONS */}
 
                     {!pollVoted ? (
                       <div>
@@ -1022,7 +1033,7 @@ const PostGalleryTwo = () => {
                       <p className="mb-0">Loading latest news...</p>
                     ) : latestNews.length > 0 ? (
                       latestNews.map((item, index) => {
-                        const newsUrl = `/news/${item.slug}`;
+                     const newsUrl = getNewsUrl(item);
 
                         const image = item.thumbnail
                           ? `${API}/uploads/images/${item.thumbnail}`
@@ -1039,7 +1050,7 @@ const PostGalleryTwo = () => {
                                 alignItems: "center",
                               }}
                             >
-                              {/* IMAGE */}
+                            
 
                               <div
                                 style={{
@@ -1098,8 +1109,6 @@ const PostGalleryTwo = () => {
                                 </h5>
                               </div>
                             </div>
-
-                            {/* SEPARATOR */}
 
                             {index + 1 < latestNews.length && (
                               <>
