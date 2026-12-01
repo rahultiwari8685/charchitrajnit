@@ -5,7 +5,7 @@ import RoleDashboard from './RoleDashboard'
 const DefaultDashboard = () => (
   <RoleDashboard
     title="User Dashboard"
-    description="Welcome to the Bharat 19 Express admin panel."
+    description="Welcome to the Charchit Rajnit admin panel."
     links={[
       {
         name: 'My Profile',

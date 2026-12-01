@@ -254,7 +254,7 @@ const EditorDashboard = () => {
       >
         <div>
           <div className="small mb-2" style={{ color: '#bfdbfe' }}>
-            BHARAT 19 EXPRESS · EDITOR PANEL
+            Charchit Rajnit · EDITOR PANEL
           </div>
 
           <h2 className="fw-bold mb-2">

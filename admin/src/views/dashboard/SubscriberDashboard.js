@@ -235,7 +235,7 @@ const SubscriberDashboard = () => {
       >
         <div>
           <div className="small mb-2" style={{ color: '#bfdbfe' }}>
-            BHARAT 19 EXPRESS · SUBSCRIBER PANEL
+            Charchit Rajnit · SUBSCRIBER PANEL
           </div>
 
           <h2 className="fw-bold mb-2">

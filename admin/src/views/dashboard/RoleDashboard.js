@@ -190,7 +190,7 @@ const RoleDashboard = ({ title = 'Dashboard', description = 'Manage your activit
         }}
       >
         <div className="small mb-2" style={{ color: '#bfdbfe' }}>
-          BHARAT 19 EXPRESS · {title.toUpperCase()}
+          Charchit Rajnit · {title.toUpperCase()}
         </div>
 
         <h2 className="fw-bold mb-2">
