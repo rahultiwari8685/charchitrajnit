@@ -189,7 +189,7 @@ function HomeTwo() {
 
               <div className="row">
                 <div className="col-md-6">
-                  <NewsLetter className="white_bg border-radious5" />
+                  {/* <NewsLetter className="white_bg border-radious5" /> */}
                   <Sports />
                 </div>
                 <div className="col-md-6">
@@ -211,7 +211,7 @@ function HomeTwo() {
                 </div>
               </div>
             </div>
-            
+
           </div>
         </div>
       </div>
