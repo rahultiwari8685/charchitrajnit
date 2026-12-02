@@ -174,7 +174,6 @@ const EpaperReader = () => {
             ←<span>Back</span>
           </button>
 
-          {/* TITLE */}
 
           <div style={styles.titleArea}>
             {/* <div style={styles.category}>{epaper.category}</div> */}
@@ -182,7 +181,6 @@ const EpaperReader = () => {
             <h1 style={styles.title}>{epaper.title}</h1>
           </div>
 
-          {/* DOWNLOAD */}
 
           <button onClick={downloadPdf} style={styles.downloadBtn}>
             ↓<span>Download</span>
