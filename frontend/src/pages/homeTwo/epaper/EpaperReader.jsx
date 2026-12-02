@@ -456,7 +456,7 @@ title: {
     borderRadius: "5px",
     background: "#e31e24",
     color: "#fff",
-    padding: "10px 14px",
+    padding: "6px 0",
     fontSize: "12px",
     fontWeight: "700",
     cursor: "pointer",
