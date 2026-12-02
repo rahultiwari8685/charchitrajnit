@@ -517,7 +517,7 @@ const PostGalleryTwo = () => {
                                       textDecoration: "none",
                                     }}
                                   >
-                                  
+
                                     <img
                                       src={`${API}/uploads/images/${image}`}
                                       alt={item.title || "News"}
@@ -529,7 +529,7 @@ const PostGalleryTwo = () => {
                                       }}
                                     />
 
-                                   
+
                                     <div
                                       style={{
                                         position: "absolute",
@@ -540,7 +540,7 @@ const PostGalleryTwo = () => {
                                       }}
                                     />
 
-                                   
+
                                     <div
                                       style={{
                                         position: "absolute",
@@ -551,7 +551,7 @@ const PostGalleryTwo = () => {
                                         color: "#fff",
                                       }}
                                     >
-                                    
+
                                       <div
                                         style={{
                                           display: "flex",
@@ -562,7 +562,7 @@ const PostGalleryTwo = () => {
                                           flexWrap: "wrap",
                                         }}
                                       >
-                                    
+
                                         <span
                                           style={{
                                             display: "inline-flex",
@@ -585,7 +585,7 @@ const PostGalleryTwo = () => {
                                             "News"}
                                         </span>
 
-                                  
+
                                         <span
                                           style={{
                                             display: "inline-flex",
@@ -611,7 +611,7 @@ const PostGalleryTwo = () => {
                                             : ""}
                                         </span>
                                       </div>
-                                    
+
 
                                       <h2
                                         style={{
@@ -634,7 +634,7 @@ const PostGalleryTwo = () => {
                                         {item.title || "Latest News"}
                                       </h2>
 
-                                    
+
                                       {item.description && (
                                         <p
                                           style={{
@@ -683,7 +683,7 @@ const PostGalleryTwo = () => {
 
                         {sliderNews.length > 1 && (
                           <>
-                           
+
                             <button
                               className="hero-news-prev"
                               type="button"
@@ -713,7 +713,7 @@ const PostGalleryTwo = () => {
                               ❮
                             </button>
 
-                         
+
                             <button
                               className="hero-news-next"
                               type="button"
@@ -791,7 +791,12 @@ const PostGalleryTwo = () => {
                       >
 
                         <div className="post_img">
-                          <div className="img_wrap">
+                          <div style={{
+                            margin: 0,
+                            fontSize: "20px",
+                            lineHeight: "1.4",
+                            // fontWeight: "700",
+                          }}>
                             <Link to={newsUrl}>
                               <img
                                 src={image}
@@ -816,11 +821,11 @@ const PostGalleryTwo = () => {
                             </Link>
                           </h4>
 
-                          <div className="meta4">
+                          {/* <div className="meta4">
                             <Link to={categoryUrl}>
                               {category?.name || "News"}
                             </Link>
-                          </div>
+                          </div> */}
 
                           {i + 1 < textNews.length && (
                             <>
@@ -1056,7 +1061,7 @@ const PostGalleryTwo = () => {
                               </div>
 
                               <div>
-                                <p
+                                {/* <p
                                   style={{
                                     margin: "0 0 4px",
                                     fontSize: "10px",
@@ -1066,14 +1071,14 @@ const PostGalleryTwo = () => {
                                   }}
                                 >
                                   {category?.name || "News"}
-                                </p>
+                                </p> */}
 
                                 <h5
                                   style={{
                                     margin: 0,
-                                    fontSize: "13px",
+                                    fontSize: "20px",
                                     lineHeight: "1.4",
-                                    fontWeight: "700",
+                                    // fontWeight: "700",
                                   }}
                                 >
                                   <Link
