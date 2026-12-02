@@ -124,7 +124,7 @@ const YouTubeChannelSlider = () => {
 
         {video.publishedAt && (
           <div className="youtube-date">
-            {new Date(video.publishedAt).toLocaleDateString("en-IN", {
+            {new Date(video.publishedAt).toLocaleDateString("hi-IN", {
               day: "numeric",
               month: "short",
               year: "numeric",

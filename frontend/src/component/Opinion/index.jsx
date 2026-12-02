@@ -65,7 +65,7 @@ const Opinion = () => {
 
     return new Date(date).toLocaleDateString(localeMap[language] || "en-IN", {
       day: "numeric",
-      month: "long",
+      month: "short",
       year: "numeric",
     });
   };

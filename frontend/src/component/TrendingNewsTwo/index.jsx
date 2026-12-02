@@ -158,14 +158,11 @@ const TrendingNewsTwo = () => {
                 </Link>
 
                 <Link to={newsUrl}>
-                  {new Date(featuredNews.createdAt).toLocaleDateString(
-                    "en-US",
-                    {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    },
-                  )}
+                  {new Date(featuredNews.createdAt).toLocaleDateString("hi-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </Link>
               </div>
             </div>

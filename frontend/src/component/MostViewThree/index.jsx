@@ -54,8 +54,10 @@ const MostViewThree = () => {
     }
   };
 
-  const formatDate = (date) => {
+const formatDate = (date) => {
     if (!date) return "";
+
+    const language = i18n.resolvedLanguage || "en";
 
     const localeMap = {
       en: "en-IN",
@@ -67,7 +69,7 @@ const MostViewThree = () => {
 
     return new Date(date).toLocaleDateString(localeMap[language] || "en-IN", {
       day: "numeric",
-      month: "long",
+      month: "short",
       year: "numeric",
     });
   };
