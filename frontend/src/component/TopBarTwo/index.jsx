@@ -571,7 +571,7 @@ const TopBarTwo = () => {
                 <span>Subscribe</span>
               </NavLink>
 
-              <div
+              {/* <div
                 style={{ position: "relative", flexShrink: 0 }}
                 onMouseEnter={() => setShowYoutubeMenu(true)}
                 onMouseLeave={() => setShowYoutubeMenu(false)}
@@ -593,7 +593,7 @@ const TopBarTwo = () => {
                 </button>
 
 
-              </div>
+              </div> */}
 
               <Link
                 to="/login"
