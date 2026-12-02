@@ -124,8 +124,75 @@ const TopBarTwo = () => {
 
 
 
+  const [location, setLocation] = useState({
+    lat: 26.8467,
+    lon: 80.9462,
+    city: "Lucknow",
+  });
   const [weather, setWeather] = useState(null);
   const [aqi, setAqi] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchByIP = async () => {
+      try {
+        const res = await fetch("https://get.geojs.io/v1/ip/geo.json");
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (!cancelled && data.latitude && data.longitude) {
+          setLocation({
+            lat: parseFloat(data.latitude),
+            lon: parseFloat(data.longitude),
+            city: data.city || "Lucknow",
+          });
+        }
+      } catch (err) {
+        console.error("IP Location Error:", err);
+      }
+    };
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          let city = "Local";
+
+          try {
+            const geoRes = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
+            );
+            if (geoRes.ok) {
+              const geoData = await geoRes.json();
+              city =
+                geoData.city ||
+                geoData.locality ||
+                geoData.principalSubdivision ||
+                "Local";
+            }
+          } catch (err) {
+            console.error("Reverse Geocode Error:", err);
+          }
+
+          if (!cancelled) {
+            setLocation({ lat, lon, city });
+          }
+        },
+        () => {
+          fetchByIP();
+        },
+        { timeout: 5000 }
+      );
+    } else {
+      fetchByIP();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,10 +201,10 @@ const TopBarTwo = () => {
       try {
         const [weatherResponse, airResponse] = await Promise.all([
           fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=26.8467&longitude=80.9462&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&timezone=Asia%2FKolkata"
+            `https://api.open-meteo.com/v1/forecast?latitude=${location.lat}&longitude=${location.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&timezone=auto`
           ),
           fetch(
-            "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=26.8467&longitude=80.9462&current=us_aqi,pm2_5&timezone=Asia%2FKolkata"
+            `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${location.lat}&longitude=${location.lon}&current=us_aqi,pm2_5&timezone=auto`
           ),
         ]);
 
@@ -159,14 +226,13 @@ const TopBarTwo = () => {
 
     fetchWeatherAndAQI();
 
-    // Refresh every 10 minutes.
     const intervalId = setInterval(fetchWeatherAndAQI, 10 * 60 * 1000);
 
     return () => {
       cancelled = true;
       clearInterval(intervalId);
     };
-  }, []);
+  }, [location.lat, location.lon]);
 
   const getWeatherDescription = (code) => {
     if (code === 0) return "Clear sky";
@@ -213,29 +279,7 @@ const TopBarTwo = () => {
     }
   };
 
-  const changeLanguage = async (language) => {
-    try {
-      setTrendingNews([]);
 
-      localStorage.setItem("i18nextLng", language);
-
-      await i18n.changeLanguage(language);
-
-      document.documentElement.lang = language;
-
-      if (language === "ur") {
-        document.documentElement.dir = "rtl";
-      } else {
-        document.documentElement.dir = "ltr";
-      }
-
-      console.log("Selected Language:", language);
-      console.log("i18n Language:", i18n.language);
-      console.log("Resolved Language:", i18n.resolvedLanguage);
-    } catch (error) {
-      console.error("Language change error:", error);
-    }
-  };
 
   return (
     <>
@@ -264,18 +308,7 @@ const TopBarTwo = () => {
             boxSizing: "border-box",
           }}
         >
-          {/* <div
-          style={{
-            minHeight: "42px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-            flexWrap: "nowrap",
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        > */}
+
 
           <div
             className="topbar-inner"
@@ -290,7 +323,7 @@ const TopBarTwo = () => {
               boxSizing: "border-box",
             }}
           >
-            {/* LEFT: Date, weather and AQI */}
+
             <div
               className="topbar-left"
               style={{
@@ -300,127 +333,6 @@ const TopBarTwo = () => {
                 flexWrap: "wrap",
               }}
             >
-              {/* <div
-              style={{ position: "relative", display: "inline-block" }}
-              onMouseEnter={() => setShowCalendar(true)}
-              onMouseLeave={() => setShowCalendar(false)}
-            >
-              <span
-                style={{
-                  fontWeight: 600,
-                  whiteSpace: "nowrap",
-                  cursor: "pointer",
-                }}
-              >
-                <FontAwesome name="calendar" />{" "}
-                {new Date().toLocaleDateString(
-                  {
-                    en: "en-IN",
-                    hi: "hi-IN",
-                    bn: "bn-BD",
-                    mr: "mr-IN",
-                  }[i18n.resolvedLanguage] || "en-IN",
-                  {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    weekday: "long",
-                  },
-                )}
-              </span>
-
-              {showCalendar && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "100%",
-                    left: 0,
-                    marginTop: "8px",
-                    width: "280px",
-                    background: "#fff",
-                    color: "#222",
-                    padding: "15px",
-                    borderRadius: "8px",
-                    boxShadow: "0 5px 20px rgba(0,0,0,0.2)",
-                    zIndex: 99999,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontWeight: 700,
-                      fontSize: "16px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    {new Date().toLocaleDateString(
-                      i18n.resolvedLanguage || "en-IN",
-                      { month: "long", year: "numeric" },
-                    )}
-                  </div>
-
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(7, 1fr)",
-                      gap: "5px",
-                      textAlign: "center",
-                      fontSize: "12px",
-                    }}
-                  >
-                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                      <div
-                        key={day}
-                        style={{ fontWeight: 700, padding: "5px 0" }}
-                      >
-                        {day}
-                      </div>
-                    ))}
-
-                    {Array.from(
-                      {
-                        length: new Date(
-                          new Date().getFullYear(),
-                          new Date().getMonth(),
-                          1,
-                        ).getDay(),
-                      },
-                      (_, i) => (
-                        <div key={`empty-${i}`} />
-                      ),
-                    )}
-
-                    {Array.from(
-                      {
-                        length: new Date(
-                          new Date().getFullYear(),
-                          new Date().getMonth() + 1,
-                          0,
-                        ).getDate(),
-                      },
-                      (_, i) => {
-                        const day = i + 1;
-                        const isToday = day === new Date().getDate();
-
-                        return (
-                          <div
-                            key={day}
-                            style={{
-                              padding: "6px 0",
-                              borderRadius: "50%",
-                              background: isToday ? "#a90000" : "transparent",
-                              color: isToday ? "#fff" : "#222",
-                              fontWeight: isToday ? 700 : 400,
-                            }}
-                          >
-                            {day}
-                          </div>
-                        );
-                      },
-                    )}
-                  </div>
-                </div>
-              )}
-            </div> */}
 
 
               <div
@@ -560,7 +472,7 @@ const TopBarTwo = () => {
                 }
               >
                 <FontAwesome name="map-marker" />{" "}
-                Lucknow{" "}
+                {location.city}{" "}
                 {weather?.temperature_2m != null
                   ? `${Math.round(weather.temperature_2m)}°C`
                   : "--°C"}
@@ -590,7 +502,7 @@ const TopBarTwo = () => {
 
             </div>
 
-            {/* RIGHT: Preserve previous header actions */}
+
             <div
               className="topbar-right"
               style={{
@@ -602,7 +514,7 @@ const TopBarTwo = () => {
                 marginLeft: "auto",
               }}
             >
-               <NavLink
+              <NavLink
                 to="/epaper"
 
                 style={{
@@ -615,7 +527,7 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-             
+
               >
                 <FontAwesome name="newspaper-o" />
                 <span>Epaper</span>
@@ -634,7 +546,7 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-           
+
               >
                 <FontAwesome name="newspaper-o" />
                 <span>Gallery</span>
@@ -653,12 +565,12 @@ const TopBarTwo = () => {
                   fontWeight: "700",
                   whiteSpace: "nowrap",
                 }}
-            
+
               >
                 <FontAwesome name="newspaper-o" />
                 <span>Subscribe</span>
               </NavLink>
-             
+
               <div
                 style={{ position: "relative", flexShrink: 0 }}
                 onMouseEnter={() => setShowYoutubeMenu(true)}
@@ -680,7 +592,7 @@ const TopBarTwo = () => {
                   <FontAwesome name="youtube-play" />
                 </button>
 
-              
+
               </div>
 
               <Link
@@ -694,7 +606,6 @@ const TopBarTwo = () => {
               >
                 <FontAwesome name="user-circle" /> Login
               </Link>
-
 
               {[
                 {
@@ -747,37 +658,6 @@ const TopBarTwo = () => {
                 </a>
               ))}
 
-
-         
-
-              {/* Language selector */}
-              {/* <select
-              value={i18n.resolvedLanguage || "hi"}
-              onChange={(e) => changeLanguage(e.target.value)}
-              aria-label="Select language"
-              style={{
-                border: "none",
-                background: "transparent",
-                color: "#fff",
-                cursor: "pointer",
-                outline: "none",
-                fontSize: "12px",
-                maxWidth: "85px",
-              }}
-            >
-              <option value="en" style={{ color: "#222" }}>
-                English
-              </option>
-              <option value="hi" style={{ color: "#222" }}>
-                हिन्दी
-              </option>
-              <option value="bn" style={{ color: "#222" }}>
-                বাংলা
-              </option>
-              <option value="mr" style={{ color: "#222" }}>
-                मराठी
-              </option>
-            </select> */}
             </div>
           </div>
         </div>
