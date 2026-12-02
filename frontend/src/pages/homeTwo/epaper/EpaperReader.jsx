@@ -434,11 +434,13 @@ const styles = {
     marginBottom: "3px",
   },
 
-  title: {
+title: {
     margin: 0,
+    padding: "4px 0",
     color: "#fff",
-    fontSize: "18px",
+    fontSize: "20px",
     fontWeight: "800",
+    lineHeight: "1.5",
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
