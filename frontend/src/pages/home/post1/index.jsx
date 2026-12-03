@@ -80,16 +80,16 @@ function Post1() {
 
         const data = await res.json();
 
-        if (data.status) {
-          setNews(data.data);
+     if (data.status) {
+        setNews(data.data);
 
-          const realCategorySlug = data.data.categories?.[0]?.slug;
-          if (realCategorySlug && categorySlug !== realCategorySlug) {
-            navigate(`/${realCategorySlug}/${slug}`, { replace: true });
-          }
-
-          increaseView(data.data._id);
+        const realCategorySlug = data.data.categories?.[0]?.slug;
+        if (realCategorySlug && categorySlug !== realCategorySlug) {
+          navigate(`/${realCategorySlug}/${slug}`, { replace: true });
         }
+
+        increaseView(data.data._id);
+      }
       } catch (err) {
         console.log("News Detail Error:", err);
       }
@@ -239,18 +239,12 @@ function Post1() {
                     <div className="author_img">
                       <div className="author_img_wrap">
                         <img
-                          className="author-profile-image"
                           src={
                             news.author?.profileImage
                               ? `${API}/uploads/images/${news.author.profileImage}`
                               : author2
                           }
                           alt={news.author?.name || "Author"}
-                          onError={(e) => {
-                            if (e.currentTarget.getAttribute("src") !== author2) {
-                              e.currentTarget.src = author2;
-                            }
-                          }}
                         />
                       </div>
                     </div>
@@ -701,98 +695,6 @@ function Post1() {
 .article-content li{
     margin-bottom:10px;
 }
-
-/* AUTHOR PROFILE IMAGE FIX */
-
-.author-social-profile .author {
-  display: flex;
-  align-items: center;
-  flex-direction: row;
-  gap: 12px;
-}
-
-/* Outer image container */
-
-.author-social-profile .author_img {
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
-  flex: 0 0 48px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Circular image wrapper */
-
-.author-social-profile .author_img_wrap {
-  width: 48px !important;
-  height: 48px !important;
-  border-radius: 50% !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  display: block !important;
-}
-
-/* Actual profile image */
-
-.author-social-profile .author-profile-image {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: center 25% !important;
-  margin: 0 !important;
-}
-
-/* Author name */
-
-.author-social-profile .author-name-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-/* Verified badge */
-
-.author-social-profile .verified-author-badge {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  color: #1877f2;
-}
-
-/* Mobile responsive */
-
-@media (max-width: 767px) {
-  .author-social-profile .author {
-    gap: 8px;
-  }
-
-  .author-social-profile .author_img {
-    width: 80px !important;
-    height: 80px !important;
-    min-width: 42px !important;
-    flex: 0 0 42px !important;
-  }
-
-  .author-social-profile .author_img_wrap {
-    width: 42px !important;
-    height: 42px !important;
-  }
-
-  .author-social-profile .author-name-link {
-    font-size: 14px;
-  }
-}
-
-
 `}</style>
     </>
   );
