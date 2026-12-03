@@ -189,7 +189,7 @@ const OurBlogSection = ({ dark }) => {
           </div>
         </div>
 
-        {/* LOADING */}
+       
         {loading ? (
           <div className="row">
             <div className="col-12 text-center py-3">
@@ -197,7 +197,7 @@ const OurBlogSection = ({ dark }) => {
             </div>
           </div>
         ) : blogs.length === 0 ? (
-          /* NO NEWS */
+       
           <div className="row">
             <div className="col-12 text-center py-3">
               {t("noNews", "No news available")}
