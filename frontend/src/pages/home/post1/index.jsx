@@ -245,8 +245,8 @@ function Post1() {
                               : author2
                           }
                           alt={news.author?.name || "Author"}
-                          height="100px"
-                          width="100px"
+                          height="100"
+                          width="100"
                         />
                       </div>
                     </div>
