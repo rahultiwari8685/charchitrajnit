@@ -776,8 +776,8 @@ function Post1() {
   }
 
   .author-social-profile .author_img {
-    width: 42px !important;
-    height: 42px !important;
+    width: 80px !important;
+    height: 80px !important;
     min-width: 42px !important;
     flex: 0 0 42px !important;
   }
