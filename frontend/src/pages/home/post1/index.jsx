@@ -246,6 +246,7 @@ function Post1() {
                           }
                           alt={news.author?.name || "Author"}
                           height="100"
+                          justify-content="center"
                           width="100"
                         />
                       </div>
