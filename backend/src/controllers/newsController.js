@@ -212,26 +212,26 @@ export const createNews = async (req, res) => {
 
 
 
- const scheduledDate =
-  Number(type) === 3
-    ? parseISTDateTime(scheduledAt)
-    : null;
+    const scheduledDate =
+      Number(type) === 3
+        ? parseISTDateTime(scheduledAt)
+        : null;
 
-if (Number(type) === 3) {
-  if (!scheduledDate) {
-    return res.status(400).json({
-      status: false,
-      message: "Invalid schedule date and time",
-    });
-  }
+    if (Number(type) === 3) {
+      if (!scheduledDate) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date and time",
+        });
+      }
 
-  if (scheduledDate.getTime() <= Date.now()) {
-    return res.status(400).json({
-      status: false,
-      message: "Schedule date must be in the future",
-    });
-  }
-}
+      if (scheduledDate.getTime() <= Date.now()) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be in the future",
+        });
+      }
+    }
 
     const existingNews = await News.findOne({
       title: title.trim(),
@@ -274,10 +274,9 @@ if (Number(type) === 3) {
     } catch (translationError) {
       console.error("Translation failed:", translationError.message);
 
-      // Allow news creation even if translation fails
       translations = {};
     }
-   console.log("Automatic translations completed.");
+    console.log("Automatic translations completed.");
 
 
     const createdNews = await News.create({
@@ -688,6 +687,20 @@ export const updateNews = async (req, res) => {
       });
     }
 
+    const previousType = Number(news.type);
+
+    const finalType =
+      type !== undefined
+        ? Number(type)
+        : previousType;
+
+    if (![1, 2, 3].includes(finalType)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid news status",
+      });
+    }
+
     let categories = [];
 
     try {
@@ -731,7 +744,7 @@ export const updateNews = async (req, res) => {
 
     console.log("========================================");
 
-   
+
 
     news.title = title || "";
 
@@ -752,28 +765,28 @@ export const updateNews = async (req, res) => {
       news.slug = slug.trim();
     }
 
-// Update news status
-news.type = finalType;
+    // Update news status
+    news.type = finalType;
 
-// Update scheduling status
-news.isScheduled = finalType === 3;
+    // Update scheduling status
+    news.isScheduled = finalType === 3;
 
-// Manage scheduled date
-if (finalType === 3) {
-  news.scheduledAt = scheduledDate;
-} else if (finalType === 2 || previousType !== 1) {
-  news.scheduledAt = null;
-}
+    // Manage scheduled date
+    if (finalType === 3) {
+      news.scheduledAt = scheduledDate;
+    } else if (finalType === 2 || previousType !== 1) {
+      news.scheduledAt = null;
+    }
 
-// Record new publication date
-if (finalType === 1 && previousType !== 1) {
-  news.publishedAt = new Date();
-}
+    // Record new publication date
+    if (finalType === 1 && previousType !== 1) {
+      news.publishedAt = new Date();
+    }
 
-// Reset publication date for draft or scheduled news
-if (finalType === 2 || finalType === 3) {
-  news.publishedAt = null;
-}
+    // Reset publication date for draft or scheduled news
+    if (finalType === 2 || finalType === 3) {
+      news.publishedAt = null;
+    }
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -781,7 +794,7 @@ if (finalType === 2 || finalType === 3) {
 
     await news.save();
 
-   if (finalType === 1 && previousType !== 1) {
+    if (finalType === 1 && previousType !== 1) {
       console.log("================================");
 
       console.log("Sending Notification...");
@@ -1426,7 +1439,7 @@ export const shareNews = async (req, res) => {
     const frontendUrl = `https://charchitrajnit.com/${categorySlug}/${news.slug}`;
     const sharePageUrl = `https://api.charchitrajnit.com/api/news/share/${news.slug}`;
 
-  let image = "https://charchitrajnit.com/default-news-image.jpg";
+    let image = "https://charchitrajnit.com/default-news-image.jpg";
     if (news.thumbnail) {
       image = news.thumbnail.startsWith("http")
         ? news.thumbnail
