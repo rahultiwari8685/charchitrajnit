@@ -687,21 +687,50 @@ export const updateNews = async (req, res) => {
       });
     }
 
-    const previousType = Number(news.type);
+ const previousType = Number(news.type);
 
-    const finalType =
-      type !== undefined
-        ? Number(type)
-        : previousType;
+const finalType =
+  type !== undefined
+    ? Number(type)
+    : previousType;
 
-    if (![1, 2, 3].includes(finalType)) {
-      return res.status(400).json({
-        status: false,
-        message: "Invalid news status",
-      });
-    }
+// Validate news status
+if (![1, 2, 3].includes(finalType)) {
+  return res.status(400).json({
+    status: false,
+    message: "Invalid news status",
+  });
+}
 
-    let categories = [];
+// Declare scheduled date
+let scheduledDate = null;
+
+// Validate scheduled news date
+if (finalType === 3) {
+  scheduledDate =
+    scheduledAt !== undefined
+      ? parseISTDateTime(scheduledAt)
+      : news.scheduledAt;
+
+  if (
+    !scheduledDate ||
+    Number.isNaN(new Date(scheduledDate).getTime())
+  ) {
+    return res.status(400).json({
+      status: false,
+      message: "Invalid schedule date and time",
+    });
+  }
+
+  if (new Date(scheduledDate).getTime() <= Date.now()) {
+    return res.status(400).json({
+      status: false,
+      message: "Schedule date must be in the future",
+    });
+  }
+}
+
+let categories = [];
 
     try {
       categories = JSON.parse(req.body.categories || "[]");
