@@ -228,12 +228,6 @@ export const createNews = async (req, res) => {
 
     console.log("========================================");
 
-    // console.log("Generating automatic translations...");
-
-    // const translations = await generateGoogleTranslations({
-    //   title,
-    //   subtitle: sub_titconsole.log("Generating automatic translations...");
-
     let translations = {};
 
     try {
@@ -487,72 +481,6 @@ export const getScheduleNews = async (req, res) => {
     });
   }
 };
-
-// export const getAllNewsByCategory = async (req, res) => {
-//   try {
-//     const { categoryId } = req.params;
-
-//     const { page = 1, limit = 6 } = req.query;
-
-//     const lang = getLanguage(req);
-
-//     /*
-//       |--------------------------------------------------------------------------
-//       | Validate Category
-//       |--------------------------------------------------------------------------
-//       */
-
-//     if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-//       return res.status(400).json({
-//         status: false,
-//         message: "Invalid category ID",
-//       });
-//     }
-
-//     const pageNumber = parseInt(page);
-
-//     const limitNumber = parseInt(limit);
-
-//     const skip = (pageNumber - 1) * limitNumber;
-
-//     const query = {
-//       categories: {
-//         $in: [categoryId],
-//       },
-
-//       type: 1,
-//     };
-
-//     const news = await News.find(query)
-//       .populate("categories", "name slug _id")
-//       .sort({
-//         createdAt: -1,
-//       })
-//       .skip(skip)
-//       .limit(limitNumber);
-
-//     const translatedNews = news.map((item) => applyTranslation(item, lang));
-
-//     const total = await News.countDocuments(query);
-
-//     return res.status(200).json({
-//       status: true,
-
-//       totalPages: Math.ceil(total / limitNumber),
-
-//       total,
-
-//       data: translatedNews,
-//     });
-//   } catch (error) {
-//     console.error("Get News By Category Error:", error);
-
-//     return res.status(500).json({
-//       status: false,
-//       message: error.message,
-//     });
-//   }
-// };
 
 export const getAllNewsByCategory = async (req, res) => {
   try {
@@ -1555,8 +1483,6 @@ export const getLiveStatus = async (req, res) => {
     });
   }
 };
-
-
 
 export const newsMeta = async (req, res) => {
   try {
