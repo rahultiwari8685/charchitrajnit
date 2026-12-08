@@ -1426,8 +1426,6 @@ export const getMostViewedLast24Hours = async (req, res) => {
   }
 };
 
-
-
 export const getOgImage = async (req, res) => {
   try {
     const filename = path.basename(req.params.filename || "");
@@ -1490,7 +1488,6 @@ export const shareNews = async (req, res) => {
     return res.status(500).send("Unable to load news");
   }
 };
-
 
 export const getLiveStatus = async (req, res) => {
   try {
@@ -1622,7 +1619,6 @@ export const newsMeta = async (req, res) => {
     res.status(500).send(error.message);
   }
 };
-
 
 export const searchNews = async (req, res) => {
   try {
