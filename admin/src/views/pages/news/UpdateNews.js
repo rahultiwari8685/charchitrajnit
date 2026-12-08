@@ -627,22 +627,7 @@ const UpdateNews = () => {
                       </small>
                     )}
                   </CCol>
-                )}{String(formDataValues.type) === '3' && (
-                  <CCol md={6}>
-                    <CFormInput
-                      type="datetime-local"
-                      label="Schedule Publish Date & Time (IST)"
-                      {...register('scheduledAt')}
-                      readOnly={postPermission === '1'}
-                      invalid={!!errors.scheduledAt}
-                    />
-
-                    {errors.scheduledAt && (
-                      <small className="text-danger">
-                        {errors.scheduledAt.message}
-                      </small>
-                    )}
-                  </CCol>
+              
                 )}
 
                 <CCol md={6}>
