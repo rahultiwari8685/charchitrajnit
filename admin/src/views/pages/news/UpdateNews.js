@@ -26,33 +26,66 @@ import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Editor } from '@tinymce/tinymce-react'
 
+const toISTDateTimeLocal = (value) => {
+  if (!value) return ''
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return ''
+
+  const istOffset = 330 * 60 * 1000
+
+  return new Date(date.getTime() + istOffset)
+    .toISOString()
+    .slice(0, 16)
+}
+
+// const schema = yup.object().shape({
+//   title: yup.string().required('Hindi Title is required'),
+//   subtitle: yup.string().required('Hindi Subtitle is required'),
+//   videoType: yup.string().required('News type is required'),
+//   type: yup.string().required('News status is required'),
+//   slug: yup.string().required('Slug is required'),
+// })
+
 const schema = yup.object().shape({
   title: yup.string().required('Hindi Title is required'),
-
   subtitle: yup.string().required('Hindi Subtitle is required'),
-
   videoType: yup.string().required('News type is required'),
-
   type: yup.string().required('News status is required'),
-
   slug: yup.string().required('Slug is required'),
+
+  scheduledAt: yup.string().when('type', {
+    is: '3',
+    then: (schema) =>
+      schema
+        .required('Please select schedule date & time')
+        .test(
+          'future-date',
+          'Schedule date must be in the future',
+          (value) => {
+            if (!value) return false
+
+            const date = new Date(`${value}+05:30`)
+
+            return (
+              !Number.isNaN(date.getTime()) &&
+              date.getTime() > Date.now()
+            )
+          },
+        ),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 })
 
 const UpdateNews = () => {
   const { id } = useParams()
-
   const navigate = useNavigate()
-
   const [editingNews, setEditingNews] = useState(null)
-
   const [categoriesList, setCategoryList] = useState([])
-
   const [content, setContent] = useState('')
-
   const [loading, setLoading] = useState(false)
-
   const [loginInfo, setLoginInfo] = useState(null)
-
   const postPermission = String(
     loginInfo?.user?.post_permission ??
     loginInfo?.post_permission ??
@@ -82,6 +115,7 @@ const UpdateNews = () => {
       videoFile: null,
       thumbnail: null,
       thumbnailCaption: '',
+      scheduledAt: '',
     },
   })
 
@@ -244,6 +278,11 @@ const UpdateNews = () => {
 
         thumbnail: null,
         thumbnailCaption: selected.thumbnailCaption || '',
+
+        scheduledAt:
+          Number(selected.type) === 3
+            ? toISTDateTimeLocal(selected.scheduledAt)
+            : '',
       })
 
 
@@ -324,6 +363,34 @@ const UpdateNews = () => {
       formData.append('sub_title', data.subtitle || '')
       formData.append('video_type', data.videoType || '')
       formData.append('type', data.type || '')
+
+      // Validate and send scheduled date
+      if (String(data.type) === '3') {
+        if (!data.scheduledAt) {
+          toast.error('Please select schedule date & time')
+          return
+        }
+
+        const scheduledDate = new Date(
+          `${data.scheduledAt}+05:30`
+        )
+
+        if (Number.isNaN(scheduledDate.getTime())) {
+          toast.error('Invalid schedule date & time')
+          return
+        }
+
+        if (scheduledDate.getTime() <= Date.now()) {
+          toast.error('Schedule date must be in the future')
+          return
+        }
+
+        formData.append(
+          'scheduledAt',
+          scheduledDate.toISOString()
+        )
+      }
+
       formData.append('slug', data.slug || '')
       formData.append('categories', JSON.stringify(data.categories || []))
       formData.append('thumbnailCaption', data.thumbnailCaption || '')
@@ -379,10 +446,17 @@ const UpdateNews = () => {
         return
       }
 
-      toast.success('News Updated Successfully!')
-   
+      toast.success(
+        String(data.type) === '3'
+          ? 'News Scheduled Successfully!'
+          : 'News Updated Successfully!',
+      )
 
-      navigate('/PublishedNews')
+      navigate(
+        String(data.type) === '3'
+          ? '/ScheduleNews'
+          : '/PublishedNews'
+      )
     } catch (error) {
       console.error('Update news error:', error)
 
@@ -506,9 +580,11 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-        
+
 
               <CRow className="mb-3 mt-2">
+
+
 
                 {postPermission !== '1' && (
                   <CCol md={6}>
@@ -533,28 +609,41 @@ const UpdateNews = () => {
                     )}
                   </CCol>
                 )}
-                {/* <CCol md={6}>
-                  <CFormSelect
-                    label="Type"
-                    {...register('type')}
-                    value={formDataValues.type}
-                    onChange={(event) =>
-                      setValue('type', event.target.value, {
-                        shouldDirty: true,
-                      })
-                    }
-                  >
-                    <option value="">Select Type</option>
 
-                    <option value="1">Published</option>
 
-                    <option value="2">Draft</option>
+                {String(formDataValues.type) === '3' && (
+                  <CCol md={6}>
+                    <CFormInput
+                      type="datetime-local"
+                      label="Schedule Publish Date & Time (IST)"
+                      {...register('scheduledAt')}
+                      readOnly={postPermission === '1'}
+                      invalid={!!errors.scheduledAt}
+                    />
 
-                    <option value="3">Scheduled</option>
-                  </CFormSelect>
+                    {errors.scheduledAt && (
+                      <small className="text-danger">
+                        {errors.scheduledAt.message}
+                      </small>
+                    )}
+                  </CCol>
+                )}{String(formDataValues.type) === '3' && (
+                  <CCol md={6}>
+                    <CFormInput
+                      type="datetime-local"
+                      label="Schedule Publish Date & Time (IST)"
+                      {...register('scheduledAt')}
+                      readOnly={postPermission === '1'}
+                      invalid={!!errors.scheduledAt}
+                    />
 
-                  {errors.type && <small className="text-danger">{errors.type.message}</small>}
-                </CCol> */}
+                    {errors.scheduledAt && (
+                      <small className="text-danger">
+                        {errors.scheduledAt.message}
+                      </small>
+                    )}
+                  </CCol>
+                )}
 
                 <CCol md={6}>
                   <CFormSelect
@@ -581,7 +670,7 @@ const UpdateNews = () => {
                 </CCol>
               </CRow>
 
-          
+
 
               {formDataValues.videoType === '1' && (
                 <CFormInput
@@ -593,7 +682,7 @@ const UpdateNews = () => {
                 />
               )}
 
-           
+
 
               {formDataValues.videoType === '2' && (
                 <>
@@ -664,7 +753,7 @@ const UpdateNews = () => {
                     />
                   </div>
 
-                
+
 
                   <CCol md={12} className="mb-4">
                     <CFormInput
@@ -731,7 +820,7 @@ const UpdateNews = () => {
         </CCard>
       </CCol>
 
- 
+
 
       {formDataValues.videoType === '1' && (
         <CCol lg={4}>
