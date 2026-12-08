@@ -12,8 +12,24 @@ import fs from "fs";
 import sharp from "sharp";
 
 const parseISTDateTime = (value) => {
-  if (!value) return null;
-  return new Date(`${value}+05:30`);
+  if (!value || typeof value !== "string") {
+    return null;
+  }
+
+  const dateValue = value.trim();
+
+  const hasTimezone =
+    /(Z|[+-]\d{2}:\d{2})$/i.test(dateValue);
+
+  const date = new Date(
+    hasTimezone
+      ? dateValue
+      : `${dateValue}+05:30`
+  );
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
 };
 
 const SUPPORTED_LANGUAGES = ["en", "hi", "ur", "bn", "mr"];
@@ -196,7 +212,26 @@ export const createNews = async (req, res) => {
 
 
 
-    const scheduledDate = parseISTDateTime(scheduledAt);
+ const scheduledDate =
+  Number(type) === 3
+    ? parseISTDateTime(scheduledAt)
+    : null;
+
+if (Number(type) === 3) {
+  if (!scheduledDate) {
+    return res.status(400).json({
+      status: false,
+      message: "Invalid schedule date and time",
+    });
+  }
+
+  if (scheduledDate.getTime() <= Date.now()) {
+    return res.status(400).json({
+      status: false,
+      message: "Schedule date must be in the future",
+    });
+  }
+}
 
     const existingNews = await News.findOne({
       title: title.trim(),
@@ -242,13 +277,8 @@ export const createNews = async (req, res) => {
       // Allow news creation even if translation fails
       translations = {};
     }
-    (le,
-      //   content,
-      // });
+   console.log("Automatic translations completed.");
 
-      console.log("Automatic translations completed."));
-
-    console.log("========================================");
 
     const createdNews = await News.create({
       title: title || "",
@@ -701,7 +731,7 @@ export const updateNews = async (req, res) => {
 
     console.log("========================================");
 
-    const scheduledDate = parseISTDateTime(scheduledAt);
+   
 
     news.title = title || "";
 
@@ -722,24 +752,28 @@ export const updateNews = async (req, res) => {
       news.slug = slug.trim();
     }
 
-    if (type !== undefined) {
-      const newType = Number(type);
+// Update news status
+news.type = finalType;
 
-      // Set publication date only when the news becomes published
-      if (newType === 1 && news.type !== 1 && !news.publishedAt) {
-        news.publishedAt = new Date();
-      }
+// Update scheduling status
+news.isScheduled = finalType === 3;
 
-      news.type = newType;
-      news.isScheduled = newType === 3;
+// Manage scheduled date
+if (finalType === 3) {
+  news.scheduledAt = scheduledDate;
+} else if (finalType === 2 || previousType !== 1) {
+  news.scheduledAt = null;
+}
 
-      // Clear scheduled date when it is no longer scheduled
-      if (newType !== 3) {
-        news.scheduledAt = null;
-      } else {
-        news.scheduledAt = scheduledDate;
-      }
-    }
+// Record new publication date
+if (finalType === 1 && previousType !== 1) {
+  news.publishedAt = new Date();
+}
+
+// Reset publication date for draft or scheduled news
+if (finalType === 2 || finalType === 3) {
+  news.publishedAt = null;
+}
 
     if (req.file) {
       news.thumbnail = req.file.filename;
@@ -747,7 +781,7 @@ export const updateNews = async (req, res) => {
 
     await news.save();
 
-    if (Number(news.type) === 1) {
+   if (finalType === 1 && previousType !== 1) {
       console.log("================================");
 
       console.log("Sending Notification...");

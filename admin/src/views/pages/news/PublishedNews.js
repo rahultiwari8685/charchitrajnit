@@ -54,6 +54,38 @@ const PublishedNews = () => {
 
   console.log('User role from storage:', userRole)
 
+
+  const getNewsDate = (news) => {
+    const value =
+      news.publishedAt ||
+      news.scheduledAt ||
+      news.createdAt
+
+    if (!value) return null
+
+    const date = new Date(value)
+
+    return Number.isNaN(date.getTime())
+      ? null
+      : date
+  }
+
+  const formatNewsDate = (news) => {
+    const date = getNewsDate(news)
+
+    if (!date) return '-'
+
+    return date.toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    })
+  }
+
   const fetchNews = async () => {
     try {
       const token = JSON.parse(secureLocalStorage.getItem('logininfo')).token
@@ -74,10 +106,11 @@ const PublishedNews = () => {
       const currentUserId = String(loginInfo?.user?.id || '')
 
       const filteredNews = (data.data || []).filter((item) => {
-        const newsDate = new Date(item.createdAt)
+        const newsDate = getNewsDate(item)
 
         const isPublished = Number(item.type) === 1
-        const isWithinOneMonth = newsDate >= oneMonthAgo
+        const isWithinOneMonth =
+          newsDate !== null && newsDate >= oneMonthAgo
 
         const authorId =
           typeof item.author === 'object' ? item.author?._id || item.author?.id : item.author
@@ -87,9 +120,14 @@ const PublishedNews = () => {
         return isPublished && isWithinOneMonth && authorMatch
       })
 
-      setNewsList(filteredNews)
 
-      setNewsList(filteredNews)
+      setNewsList(
+        filteredNews.sort(
+          (a, b) =>
+            (getNewsDate(b)?.getTime() || 0) -
+            (getNewsDate(a)?.getTime() || 0)
+        )
+      )
     } catch (error) {
       console.error('Error fetching news:', error)
     }
@@ -187,11 +225,23 @@ const PublishedNews = () => {
     const categoryMatch =
       !selectedCategory || news.categories?.some((cat) => cat._id === selectedCategory)
 
-    const newsDate = new Date(news.createdAt)
+const newsDate = getNewsDate(news)
 
-    const fromMatch = !fromDate || newsDate >= new Date(fromDate)
+const fromDateValue = fromDate
+  ? new Date(`${fromDate}T00:00:00.000+05:30`)
+  : null
 
-    const toMatch = !toDate || newsDate <= new Date(new Date(toDate).setHours(23, 59, 59))
+const toDateValue = toDate
+  ? new Date(`${toDate}T23:59:59.999+05:30`)
+  : null
+
+const fromMatch =
+  !fromDateValue ||
+  (newsDate !== null && newsDate >= fromDateValue)
+
+const toMatch =
+  !toDateValue ||
+  (newsDate !== null && newsDate <= toDateValue)
 
     return titleMatch && authorMatch && categoryMatch && fromMatch && toMatch
   })
@@ -277,7 +327,9 @@ const PublishedNews = () => {
               <CTableHeaderCell scope="col">Title</CTableHeaderCell>
               <CTableHeaderCell scope="col">Category</CTableHeaderCell>
               <CTableHeaderCell scope="col">Author</CTableHeaderCell>
-              <CTableHeaderCell scope="col">Date & Time</CTableHeaderCell>
+             <CTableHeaderCell scope="col">
+  Published Date & Time
+</CTableHeaderCell>
               <CTableHeaderCell>Views</CTableHeaderCell>
               <CTableHeaderCell scope="col">Action</CTableHeaderCell>
             </CTableRow>
@@ -314,17 +366,9 @@ const PublishedNews = () => {
 
                   <CTableDataCell> {news.author?.name || 'N/A'}</CTableDataCell>
 
-                  <CTableDataCell>
-                    {new Date(news.createdAt).toLocaleString('en-IN', {
-                      timeZone: 'Asia/Kolkata',
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: true,
-                    })}
-                  </CTableDataCell>
+              <CTableDataCell>
+  {formatNewsDate(news)}
+</CTableDataCell>
 
                   <CTableDataCell>{news.views || 0}</CTableDataCell>
 
@@ -351,7 +395,7 @@ const PublishedNews = () => {
                         <CIcon icon={cilTrash} /> Delete
                       </CButton>
                     )}
-                   
+
                   </CTableDataCell>
                 </CTableRow>
               )
