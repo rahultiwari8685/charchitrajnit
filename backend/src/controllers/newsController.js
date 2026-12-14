@@ -4,7 +4,6 @@ import News from "../models/News.js";
 import NewsView from "../models/NewsView.js";
 import { sendNotification } from "../services/sendNotification.js";
 import NotificationToken from "../models/NotificationToken.js";
-import { TranslationServiceClient } from "@google-cloud/translate";
 import Category from "../models/Category.js";
 
 import path from "path";
@@ -30,158 +29,6 @@ const parseISTDateTime = (value) => {
   return Number.isNaN(date.getTime())
     ? null
     : date;
-};
-
-const SUPPORTED_LANGUAGES = ["en", "hi", "ur", "bn", "mr"];
-
-const TRANSLATION_TARGETS = ["en", "ur", "bn", "mr"];
-
-const getLanguage = (req) => {
-  const lang = req.query.lang || "en";
-
-  return SUPPORTED_LANGUAGES.includes(lang) ? lang : "en";
-};
-
-const normalizeTranslationContent = (value) => {
-  if (value === null || value === undefined) {
-    return "";
-  }
-
-  if (typeof value === "string") {
-    return value;
-  }
-
-  return JSON.stringify(value);
-};
-
-const applyTranslation = (news, lang = "en") => {
-  if (!news) return news;
-
-  const item = news.toObject ? news.toObject() : { ...news };
-
-  const translation = item.translations?.[lang] || {};
-
-  item.title = translation.title || item.title || "";
-
-  item.subtitle = translation.subtitle || item.subtitle || "";
-
-  item.content = translation.content || item.content || {};
-
-  if (Array.isArray(item.categories)) {
-    item.categories = item.categories.map((category) => {
-      if (!category) return category;
-
-      const categoryTranslation = category.translations?.[lang]?.name?.trim();
-
-      return {
-        ...category,
-        name: categoryTranslation || category.name || "",
-      };
-    });
-  }
-
-  return item;
-};
-
-const googleTranslationConfig = () => ({
-  projectIdConfigured: Boolean(process.env.GOOGLE_CLOUD_PROJECT_ID),
-  credentialsPathConfigured: Boolean(
-    process.env.GOOGLE_APPLICATION_CREDENTIALS,
-  ),
-});
-
-const generateGoogleTranslations = async ({ title, subtitle, content }) => {
-  const projectId = process.env.GOOGLE_CLOUD_PROJECT_ID;
-
-  if (!projectId) {
-    throw new Error(
-      "GOOGLE_CLOUD_PROJECT_ID is not configured in the backend .env file.",
-    );
-  }
-
-  const normalizedContent = normalizeTranslationContent(content);
-
-  const translations = {
-    hi: {
-      title: title || "",
-      subtitle: subtitle || "",
-      content: normalizedContent,
-    },
-  };
-
-  const translationClient = new TranslationServiceClient();
-
-  const sourceValues = {
-    title: title || "",
-    subtitle: subtitle || "",
-    content: normalizedContent,
-  };
-
-  for (const target of TRANSLATION_TARGETS) {
-    try {
-      console.log(`Translating Hindi news: hi -> ${target}`);
-
-      const contents = [
-        sourceValues.title,
-        sourceValues.subtitle,
-        sourceValues.content,
-      ];
-
-      const [response] = await translationClient.translateText({
-        parent: `projects/${projectId}/locations/global`,
-        contents,
-        mimeType: "text/html",
-        sourceLanguageCode: "hi",
-        targetLanguageCode: target,
-      });
-
-      const values = response?.translations || [];
-
-      translations[target] = {
-        title: values[0]?.translatedText || "",
-        subtitle: values[1]?.translatedText || "",
-        content: values[2]?.translatedText || "",
-      };
-
-      console.log(
-        `Translation completed: hi -> ${target} | ` +
-        `title=${Boolean(translations[target].title)} | ` +
-        `subtitle=${Boolean(translations[target].subtitle)} | ` +
-        `content=${Boolean(translations[target].content)}`,
-      );
-    } catch (error) {
-      console.error(`Google Translation failed for ${target}:`);
-
-      if (error?.message) {
-        console.error(error.message);
-      }
-
-      if (error?.details) {
-        console.error(error.details);
-      }
-
-      translations[target] = {
-        title: "",
-        subtitle: "",
-        content: "",
-      };
-    }
-  }
-
-  return translations;
-};
-
-const getTranslationStatus = (translations = {}) => {
-  return Object.fromEntries(
-    TRANSLATION_TARGETS.map((language) => [
-      language,
-      Boolean(
-        translations?.[language]?.title ||
-        translations?.[language]?.subtitle ||
-        translations?.[language]?.content,
-      ),
-    ]),
-  );
 };
 
 export const createNews = async (req, res) => {
@@ -263,30 +110,12 @@ export const createNews = async (req, res) => {
 
     console.log("========================================");
 
-    let translations = {};
-
-    try {
-      translations = await generateGoogleTranslations({
-        title: title || "",
-        subtitle: sub_title || "",
-        content: content || "",
-      });
-    } catch (translationError) {
-      console.error("Translation failed:", translationError.message);
-
-      translations = {};
-    }
-    console.log("Automatic translations completed.");
 
 
     const createdNews = await News.create({
       title: title || "",
-
       subtitle: sub_title || "",
-
       content: content || "",
-
-      translations,
 
       author: req.body.author,
 
@@ -311,7 +140,7 @@ export const createNews = async (req, res) => {
       isScheduled: Number(type) === 3,
 
       thumbnail: req.file?.filename || "",
-      thumbnailCaption: thumbnailCaption || '',
+      thumbnailCaption: thumbnailCaption || "",
     });
 
     if (Number(createdNews.type) === 1) {
@@ -340,6 +169,7 @@ export const createNews = async (req, res) => {
     }
 
     const news = await News.findById(createdNews._id)
+      .select("-translations")
       .populate("author", "name email")
       .populate("categories", "name slug");
 
@@ -371,13 +201,12 @@ export const getNews = async (req, res) => {
   try {
     const { page = 1, limit } = req.query;
 
-    const lang = getLanguage(req);
-
     const query = {
       type: 1,
     };
 
     let newsQuery = News.find(query)
+      .select("-translations")
       .populate("author", "name email")
       .populate("categories", "name slug")
       .sort({
@@ -396,7 +225,6 @@ export const getNews = async (req, res) => {
 
     const news = await newsQuery;
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
 
     const total = await News.countDocuments(query);
 
@@ -407,7 +235,7 @@ export const getNews = async (req, res) => {
 
       totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
 
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     console.error("Get News Error:", error);
@@ -446,13 +274,9 @@ export const getAllDraftNews = async (req, res) => {
 
     const skip = (pageNumber - 1) * limitNumber;
 
-    /*
-      |--------------------------------------------------------------------------
-      | Get Drafts
-      |--------------------------------------------------------------------------
-      */
 
     const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name email profileImage")
       .populate("categories", "name slug")
       .sort({
@@ -491,6 +315,7 @@ export const getScheduleNews = async (req, res) => {
     const news = await News.find({
       type: 3,
     })
+      .select("-translations")
       .populate("author", "name email")
       .populate("categories", "name slug")
       .sort({ scheduledAt: 1, createdAt: -1 });
@@ -515,14 +340,12 @@ export const getAllNewsByCategory = async (req, res) => {
   try {
     const { categoryId } = req.params;
     const { page = 1, limit = 6 } = req.query;
-    const lang = getLanguage(req);
 
     let resolvedCategoryId = null;
 
     if (mongoose.Types.ObjectId.isValid(categoryId)) {
       resolvedCategoryId = categoryId;
     } else {
-      // Look up category by slug (case-insensitive)
       const category = await Category.findOne({
         slug: { $regex: `^${categoryId}$`, $options: "i" },
       }).select("_id");
@@ -550,6 +373,7 @@ export const getAllNewsByCategory = async (req, res) => {
     };
 
     const news = await News.find(query)
+      .select("-translations")
       .populate("categories", "name slug _id")
       .sort({
         createdAt: -1,
@@ -557,14 +381,14 @@ export const getAllNewsByCategory = async (req, res) => {
       .skip(skip)
       .limit(limitNumber);
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
+
     const total = await News.countDocuments(query);
 
     return res.status(200).json({
       status: true,
       totalPages: Math.ceil(total / limitNumber),
       total,
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     console.error("Get News By Category Error:", error);
@@ -578,7 +402,7 @@ export const getAllNewsByCategory = async (req, res) => {
 
 export const getNewsBySlug = async (req, res) => {
   try {
-    const lang = getLanguage(req);
+
 
     const oldSlug = req.params.slug;
 
@@ -601,6 +425,7 @@ export const getNewsBySlug = async (req, res) => {
     const news = await News.findOne({
       slug: oldSlug,
     })
+      .select("-translations")
       .populate("author", "name email profileImage isVerified")
       .populate("categories", "name slug _id");
 
@@ -614,7 +439,7 @@ export const getNewsBySlug = async (req, res) => {
     return res.status(200).json({
       status: true,
 
-      data: applyTranslation(news, lang),
+      data: news,
     });
   } catch (error) {
     console.error("Get News By Slug Error:", error);
@@ -628,11 +453,11 @@ export const getNewsBySlug = async (req, res) => {
 
 export const getNewsById = async (req, res) => {
   try {
-    const lang = getLanguage(req);
-
     const { id } = req.params;
 
-    const news = await News.findById(id).populate("categories", "name slug");
+    const news = await News.findById(id)
+      .select("-translations")
+      .populate("categories", "name slug");
 
     if (!news) {
       return res.status(404).json({
@@ -643,8 +468,7 @@ export const getNewsById = async (req, res) => {
 
     return res.status(200).json({
       status: true,
-
-      data: applyTranslation(news, lang),
+      data: news,
     });
   } catch (error) {
     console.error("Get News By ID Error:", error);
@@ -687,50 +511,50 @@ export const updateNews = async (req, res) => {
       });
     }
 
- const previousType = Number(news.type);
+    const previousType = Number(news.type);
 
-const finalType =
-  type !== undefined
-    ? Number(type)
-    : previousType;
+    const finalType =
+      type !== undefined
+        ? Number(type)
+        : previousType;
 
-// Validate news status
-if (![1, 2, 3].includes(finalType)) {
-  return res.status(400).json({
-    status: false,
-    message: "Invalid news status",
-  });
-}
+    // Validate news status
+    if (![1, 2, 3].includes(finalType)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid news status",
+      });
+    }
 
-// Declare scheduled date
-let scheduledDate = null;
+    // Declare scheduled date
+    let scheduledDate = null;
 
-// Validate scheduled news date
-if (finalType === 3) {
-  scheduledDate =
-    scheduledAt !== undefined
-      ? parseISTDateTime(scheduledAt)
-      : news.scheduledAt;
+    // Validate scheduled news date
+    if (finalType === 3) {
+      scheduledDate =
+        scheduledAt !== undefined
+          ? parseISTDateTime(scheduledAt)
+          : news.scheduledAt;
 
-  if (
-    !scheduledDate ||
-    Number.isNaN(new Date(scheduledDate).getTime())
-  ) {
-    return res.status(400).json({
-      status: false,
-      message: "Invalid schedule date and time",
-    });
-  }
+      if (
+        !scheduledDate ||
+        Number.isNaN(new Date(scheduledDate).getTime())
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid schedule date and time",
+        });
+      }
 
-  if (new Date(scheduledDate).getTime() <= Date.now()) {
-    return res.status(400).json({
-      status: false,
-      message: "Schedule date must be in the future",
-    });
-  }
-}
+      if (new Date(scheduledDate).getTime() <= Date.now()) {
+        return res.status(400).json({
+          status: false,
+          message: "Schedule date must be in the future",
+        });
+      }
+    }
 
-let categories = [];
+    let categories = [];
 
     try {
       categories = JSON.parse(req.body.categories || "[]");
@@ -761,20 +585,6 @@ let categories = [];
 
     console.log("========================================");
 
-    console.log("Generating translations for updated news...");
-
-    const automaticTranslations = await generateGoogleTranslations({
-      title,
-      subtitle: sub_title,
-      content,
-    });
-
-    console.log("Updated translations generated.");
-
-    console.log("========================================");
-
-
-
     news.title = title || "";
 
     news.subtitle = sub_title || "";
@@ -787,32 +597,27 @@ let categories = [];
 
     news.youtubeUrl = youtube_url || "";
 
-    news.translations = automaticTranslations;
     news.thumbnailCaption = req.body.thumbnailCaption || ''
 
     if (slug && slug.trim()) {
       news.slug = slug.trim();
     }
 
-    // Update news status
     news.type = finalType;
 
-    // Update scheduling status
+
     news.isScheduled = finalType === 3;
 
-    // Manage scheduled date
     if (finalType === 3) {
       news.scheduledAt = scheduledDate;
     } else if (finalType === 2 || previousType !== 1) {
       news.scheduledAt = null;
     }
 
-    // Record new publication date
     if (finalType === 1 && previousType !== 1) {
       news.publishedAt = new Date();
     }
 
-    // Reset publication date for draft or scheduled news
     if (finalType === 2 || finalType === 3) {
       news.publishedAt = null;
     }
@@ -849,6 +654,7 @@ let categories = [];
     }
 
     const updatedNews = await News.findById(news._id)
+      .select("-translations")
       .populate("author", "name email profileImage")
       .populate("categories", "name slug");
 
@@ -935,6 +741,7 @@ export const getAllNewsByAuthorId = async (req, res) => {
     };
 
     const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name email profileImage")
       .populate("categories", "name slug")
       .sort({
@@ -982,11 +789,12 @@ export const autoSaveNews = async (req, res) => {
 
     let draft = await News.findOne({
       author: req.body.author,
-
       type: 2,
-    }).sort({
-      updatedAt: -1,
-    });
+    })
+      .select("-translations")
+      .sort({
+        updatedAt: -1,
+      });
 
     if (slug && slug.trim()) {
       const existingSlug = await News.findOne({
@@ -1005,15 +813,6 @@ export const autoSaveNews = async (req, res) => {
       }
     }
 
-    const hindiTranslation = {
-      hi: {
-        title: title || "",
-
-        subtitle: subtitle || "",
-
-        content: normalizeTranslationContent(content),
-      },
-    };
 
     if (draft) {
       draft.title = title || "";
@@ -1031,7 +830,7 @@ export const autoSaveNews = async (req, res) => {
       draft.content =
         typeof content === "string" ? content : JSON.stringify(content || {});
 
-      draft.translations = hindiTranslation;
+
 
       if (req.file) {
         draft.thumbnail = req.file.filename;
@@ -1054,8 +853,6 @@ export const autoSaveNews = async (req, res) => {
 
         videoType,
 
-        translations: hindiTranslation,
-
         content:
           typeof content === "string" ? content : JSON.stringify(content || {}),
 
@@ -1069,12 +866,14 @@ export const autoSaveNews = async (req, res) => {
       });
     }
 
+    const savedDraft = draft.toObject();
+
+    delete savedDraft.translations;
+
     return res.json({
       status: true,
-
       message: "Draft auto-saved",
-
-      data: draft,
+      data: savedDraft,
     });
   } catch (error) {
     console.error("AUTO SAVE ERROR:", error);
@@ -1114,8 +913,6 @@ export const getTrendingNews = async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
-    const lang = getLanguage(req);
-
     const last7Days = new Date();
 
     last7Days.setDate(last7Days.getDate() - 7);
@@ -1127,23 +924,19 @@ export const getTrendingNews = async (req, res) => {
         $gte: last7Days,
       },
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
         views: -1,
-
         createdAt: -1,
       })
       .limit(parseInt(limit));
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     return res.status(200).json({
       status: true,
-
       total: news.length,
-
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1157,28 +950,22 @@ export const getPopularNews = async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
-    const lang = getLanguage(req);
-
     const news = await News.find({
       type: 1,
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
         views: -1,
-
         createdAt: -1,
       })
       .limit(parseInt(limit));
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     return res.status(200).json({
       status: true,
-
       total: news.length,
-
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1215,28 +1002,22 @@ export const getMostSharedNews = async (req, res) => {
   try {
     const { limit = 5 } = req.query;
 
-    const lang = getLanguage(req);
-
     const news = await News.find({
       type: 1,
     })
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
         shares: -1,
-
         createdAt: -1,
       })
       .limit(parseInt(limit));
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     return res.status(200).json({
       status: true,
-
       total: news.length,
-
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1250,8 +1031,6 @@ export const getVideoNews = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
 
-    const lang = getLanguage(req);
-
     const pageNumber = parseInt(page);
 
     const limitNumber = parseInt(limit);
@@ -1260,11 +1039,11 @@ export const getVideoNews = async (req, res) => {
 
     const query = {
       type: 1,
-
       videoType: 1,
     };
 
     const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({
@@ -1275,16 +1054,11 @@ export const getVideoNews = async (req, res) => {
 
     const total = await News.countDocuments(query);
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     return res.status(200).json({
       status: true,
-
       total,
-
       totalPages: Math.ceil(total / limitNumber),
-
-      data: translatedNews,
+      data: news,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1297,8 +1071,6 @@ export const getVideoNews = async (req, res) => {
 export const previousNextNews = async (req, res) => {
   try {
     const { id } = req.params;
-
-    const lang = getLanguage(req);
 
     const currentNews = await News.findById(id);
 
@@ -1320,7 +1092,7 @@ export const previousNextNews = async (req, res) => {
       .sort({
         createdAt: -1,
       })
-      .select("_id title subtitle slug translations");
+      .select("_id title subtitle slug");
 
     const next = await News.findOne({
       type: 1,
@@ -1332,14 +1104,12 @@ export const previousNextNews = async (req, res) => {
       .sort({
         createdAt: 1,
       })
-      .select("_id title subtitle slug translations");
+      .select("_id title subtitle slug");
 
     return res.json({
       success: true,
-
-      previous: previous ? applyTranslation(previous, lang) : null,
-
-      next: next ? applyTranslation(next, lang) : null,
+      previous: previous || null,
+      next: next || null,
     });
   } catch (error) {
     return res.status(500).json({
@@ -1495,7 +1265,6 @@ export const getLiveStatus = async (req, res) => {
 
     const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
 
-    console.log("API KEY:", API_KEY);
 
     console.log("CHANNEL:", CHANNEL_ID);
 
@@ -1624,8 +1393,6 @@ export const searchNews = async (req, res) => {
   try {
     const q = req.query.q?.trim();
 
-    const lang = getLanguage(req);
-
     if (!q) {
       return res.status(200).json({
         status: true,
@@ -1634,8 +1401,11 @@ export const searchNews = async (req, res) => {
       });
     }
 
-    // Escape special regex characters in the search keyword
-    const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Escape special regex characters
+    const escapedQuery = q.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
 
     const searchRegex = {
       $regex: escapedQuery,
@@ -1647,25 +1417,20 @@ export const searchNews = async (req, res) => {
       $or: [
         { title: searchRegex },
         { subtitle: searchRegex },
-        { [`translations.${lang}.title`]: searchRegex },
-        { [`translations.${lang}.subtitle`]: searchRegex },
-        { "translations.hi.title": searchRegex },
-        { "translations.hi.subtitle": searchRegex },
       ],
     };
 
     const news = await News.find(query)
+      .select("-translations")
       .populate("author", "name")
       .populate("categories", "name slug")
       .sort({ createdAt: -1 })
       .limit(20);
 
-    const translatedNews = news.map((item) => applyTranslation(item, lang));
-
     return res.status(200).json({
       status: true,
-      total: translatedNews.length,
-      data: translatedNews,
+      total: news.length,
+      data: news,
     });
   } catch (error) {
     console.error("Search news error:", error);

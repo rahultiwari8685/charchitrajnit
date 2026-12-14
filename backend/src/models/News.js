@@ -2,29 +2,8 @@
 
 import mongoose from "mongoose";
 
-const translationSchema = new mongoose.Schema(
-  {
-    title: {
-      type: String,
-      default: "",
-    },
-
-    subtitle: {
-      type: String,
-      default: "",
-    },
-
-    content: {
-      type: mongoose.Schema.Types.Mixed,
-      default: {},
-    },
-  },
-  { _id: false },
-);
-
 const newsSchema = new mongoose.Schema(
   {
-    // Default / English content
     title: {
       type: String,
       required: true,
@@ -41,32 +20,6 @@ const newsSchema = new mongoose.Schema(
       default: {},
     },
 
-    translations: {
-      en: {
-        type: translationSchema,
-        default: {},
-      },
-
-      hi: {
-        type: translationSchema,
-        default: {},
-      },
-
-      ur: {
-        type: translationSchema,
-        default: {},
-      },
-
-      bn: {
-        type: translationSchema,
-        default: {},
-      },
-
-      mr: {
-        type: translationSchema,
-        default: {},
-      },
-    },
 
     author: {
       type: mongoose.Schema.Types.ObjectId,
@@ -99,14 +52,14 @@ const newsSchema = new mongoose.Schema(
     },
 
     publishedAt: {
-  type: Date,
-  default: null,
-},
+      type: Date,
+      default: null,
+    },
 
     publishedAt: {
-  type: Date,
-  default: null,
-},
+      type: Date,
+      default: null,
+    },
 
     views: {
       type: Number,
@@ -138,10 +91,10 @@ const newsSchema = new mongoose.Schema(
       default: "",
     },
     thumbnailCaption: {
-  type: String,
-  default: '',
-  trim: true,
-},
+      type: String,
+      default: '',
+      trim: true,
+    },
   },
   {
     timestamps: true,
