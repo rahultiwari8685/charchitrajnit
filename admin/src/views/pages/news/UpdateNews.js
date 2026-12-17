@@ -654,7 +654,7 @@ const UpdateNews = () => {
                     <label className="form-label fw-semibold">Hindi Content</label>
 
                     <Editor
-                      apiKey="njq480qrrd5fytdxcyod7a83bqukmrkq7qd91z150vdsx4bu"
+                      apiKey="okwya9fvn8y65h8ufs9cpsvbv2a4yo789vbfvbfr3rkfjp32"
                       value={content}
                       onEditorChange={(newValue) => {
                         setContent(newValue)
