@@ -208,24 +208,53 @@ app.get("/news/:slug", async (req, res) => {
 });
 
 
+// app.get("/api/youtube/live", async (req, res) => {
+//   try {
+//     const result = await checkLiveStatus();
+
+//     res.json({
+//       status: true,
+//       ...result,
+//     });
+//   } catch (error) {
+//     console.error("YouTube Live Route Error:", error);
+
+//     res.status(500).json({
+//       status: false,
+//       isLive: false,
+//       message: "Failed to check YouTube live status",
+//     });
+//   }
+// });
+
 app.get("/api/youtube/live", async (req, res) => {
+  res.setHeader(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, proxy-revalidate"
+  );
+
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+
   try {
     const result = await checkLiveStatus();
 
-    res.json({
+    return res.status(200).json({
       status: true,
       ...result,
     });
-  } catch (error) {
-    console.error("YouTube Live Route Error:", error);
 
-    res.status(500).json({
+  } catch (error) {
+    console.error("YouTube Live Route Error:", error.message);
+
+    return res.status(503).json({
       status: false,
-      isLive: false,
+      isLive: null,
       message: "Failed to check YouTube live status",
     });
   }
 });
+
 
 const PORT = process.env.PORT || 5011;
 const MONGO_URI = process.env.MONGO_URI;
