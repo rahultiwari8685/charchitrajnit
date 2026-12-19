@@ -37,8 +37,8 @@ const YOUTUBE_API_URL = "https://www.googleapis.com/youtube/v3";
 const YOUTUBE_CHANNELS = [
   {
     name: "Charchit Rajnit",
-    channelId: "UCC2jMkNrA7AWdNQHJVZDtfg",
-    // channelId: "UCRtpIFOvdXyrWl0hlJvtjow",
+    // channelId: "UCC2jMkNrA7AWdNQHJVZDtfg",
+    channelId: "UCRtpIFOvdXyrWl0hlJvtjow",
   
   },
 ];
