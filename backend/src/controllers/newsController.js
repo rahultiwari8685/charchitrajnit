@@ -197,44 +197,235 @@ export const createNews = async (req, res) => {
   }
 };
 
+// export const getNews = async (req, res) => {
+//   try {
+//     const { page = 1, limit } = req.query;
+
+//     const query = {
+//       type: 1,
+//     };
+
+//     let newsQuery = News.find(query)
+//       .select("-translations")
+//       .populate("author", "name email")
+//       .populate("categories", "name slug")
+//       .sort({
+//         createdAt: -1,
+//       });
+
+//     if (limit) {
+//       const pageNumber = parseInt(page);
+
+//       const limitNumber = parseInt(limit);
+
+//       newsQuery = newsQuery
+//         .skip((pageNumber - 1) * limitNumber)
+//         .limit(limitNumber);
+//     }
+
+//     const news = await newsQuery;
+
+
+//     const total = await News.countDocuments(query);
+
+//     return res.status(200).json({
+//       status: true,
+
+//       total,
+
+//       totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
+
+//       data: news,
+//     });
+//   } catch (error) {
+//     console.error("Get News Error:", error);
+
+//     return res.status(500).json({
+//       status: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
 export const getNews = async (req, res) => {
   try {
-    const { page = 1, limit } = req.query;
+    const {
+      page = 1,
+      limit,
+      search = "",
+      category,
+      author,
+      fromDate,
+      toDate,
+      recent,
+    } = req.query;
+
+
+    const pageNumber = Math.max(
+      1,
+      parseInt(page, 10) || 1
+    );
+
+    const limitNumber = limit
+      ? Math.min(100, Math.max(1, parseInt(limit, 10) || 30))
+      : null;
 
     const query = {
       type: 1,
     };
+
+    // Filter by category
+    if (category) {
+      if (!mongoose.Types.ObjectId.isValid(category)) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid category ID",
+        });
+      }
+
+      query.categories = category;
+    }
+
+    // Filter by author
+    if (author) {
+      if (!mongoose.Types.ObjectId.isValid(author)) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid author ID",
+        });
+      }
+
+      query.author = author;
+    }
+
+    // Search by title
+    if (typeof search === "string" && search.trim()) {
+      const escapedSearch = search
+        .trim()
+        .slice(0, 200)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      query.$or = [
+        {
+          title: {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+        {
+          subtitle: {
+            $regex: escapedSearch,
+            $options: "i",
+          },
+        },
+      ];
+    }
+
+    // Date filters
+    const dateFilter = {};
+
+    // Last one month restriction for admin panel
+    if (recent === "1") {
+      const oneMonthAgo = new Date();
+
+      oneMonthAgo.setMonth(
+        oneMonthAgo.getMonth() - 1
+      );
+
+      dateFilter.$gte = oneMonthAgo;
+    }
+
+    // From date in IST
+    if (fromDate) {
+      const startDate = new Date(
+        `${fromDate}T00:00:00.000+05:30`
+      );
+
+      if (Number.isNaN(startDate.getTime())) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid from date",
+        });
+      }
+
+      if (
+        !dateFilter.$gte ||
+        startDate > dateFilter.$gte
+      ) {
+        dateFilter.$gte = startDate;
+      }
+    }
+
+    // To date in IST
+    if (toDate) {
+      const endDate = new Date(
+        `${toDate}T23:59:59.999+05:30`
+      );
+
+      if (Number.isNaN(endDate.getTime())) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid to date",
+        });
+      }
+
+      dateFilter.$lte = endDate;
+    }
+
+    if (Object.keys(dateFilter).length > 0) {
+      query.$and = [
+        ...(query.$and || []),
+        {
+          $or: [
+            {
+              publishedAt: dateFilter,
+            },
+            {
+              publishedAt: null,
+              createdAt: dateFilter,
+            },
+          ],
+        },
+      ];
+    }
+
+    // Count filtered news
+    const total = await News.countDocuments(query);
+
+    const totalPages = limitNumber
+      ? Math.ceil(total / limitNumber)
+      : 1;
+
+    const currentPage = Math.min(
+      pageNumber,
+      Math.max(1, totalPages)
+    );
 
     let newsQuery = News.find(query)
       .select("-translations")
       .populate("author", "name email")
       .populate("categories", "name slug")
       .sort({
+        publishedAt: -1,
         createdAt: -1,
+        _id: -1,
       });
 
-    if (limit) {
-      const pageNumber = parseInt(page);
-
-      const limitNumber = parseInt(limit);
-
+    // Server-side pagination
+    if (limitNumber) {
       newsQuery = newsQuery
-        .skip((pageNumber - 1) * limitNumber)
+        .skip((currentPage - 1) * limitNumber)
         .limit(limitNumber);
     }
 
     const news = await newsQuery;
 
-
-    const total = await News.countDocuments(query);
-
     return res.status(200).json({
       status: true,
-
       total,
-
-      totalPages: limit ? Math.ceil(total / parseInt(limit)) : 1,
-
+      page: currentPage,
+      limit: limitNumber || total,
+      totalPages,
       data: news,
     });
   } catch (error) {

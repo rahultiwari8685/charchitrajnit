@@ -86,56 +86,167 @@ const PublishedNews = () => {
     })
   }
 
-  const fetchNews = async () => {
-    try {
-      const token = JSON.parse(secureLocalStorage.getItem('logininfo')).token
+  // const fetchNews = async () => {
+  //   try {
+  //     const token = JSON.parse(secureLocalStorage.getItem('logininfo')).token
 
-      const res = await fetch(`${setting.api}/api/news/getAllNews?lang=hi`, {
-        method: 'GET',
-        headers: {
-          Authorization: 'Bearer ' + token,
-        },
-      })
+  //     const res = await fetch(`${setting.api}/api/news/getAllNews?lang=hi`, {
+  //       method: 'GET',
+  //       headers: {
+  //         Authorization: 'Bearer ' + token,
+  //       },
+  //     })
 
-      const data = await res.json()
+  //     const data = await res.json()
 
-      // 1 month ago date
-      const oneMonthAgo = new Date()
-      oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
+  //     // 1 month ago date
+  //     const oneMonthAgo = new Date()
+  //     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
 
-      const currentUserId = String(loginInfo?.user?.id || '')
+  //     const currentUserId = String(loginInfo?.user?.id || '')
 
-      const filteredNews = (data.data || []).filter((item) => {
-        const newsDate = getNewsDate(item)
+  //     const filteredNews = (data.data || []).filter((item) => {
+  //       const newsDate = getNewsDate(item)
 
-        const isPublished = Number(item.type) === 1
-        const isWithinOneMonth =
-          newsDate !== null && newsDate >= oneMonthAgo
+  //       const isPublished = Number(item.type) === 1
+  //       const isWithinOneMonth =
+  //         newsDate !== null && newsDate >= oneMonthAgo
 
-        const authorId =
-          typeof item.author === 'object' ? item.author?._id || item.author?.id : item.author
+  //       const authorId =
+  //         typeof item.author === 'object' ? item.author?._id || item.author?.id : item.author
 
-        const authorMatch = String(userRole) !== '3' || String(authorId || '') === currentUserId
+  //       const authorMatch = String(userRole) !== '3' || String(authorId || '') === currentUserId
 
-        return isPublished && isWithinOneMonth && authorMatch
-      })
+  //       return isPublished && isWithinOneMonth && authorMatch
+  //     })
 
 
-      setNewsList(
-        filteredNews.sort(
-          (a, b) =>
-            (getNewsDate(b)?.getTime() || 0) -
-            (getNewsDate(a)?.getTime() || 0)
+  //     setNewsList(
+  //       filteredNews.sort(
+  //         (a, b) =>
+  //           (getNewsDate(b)?.getTime() || 0) -
+  //           (getNewsDate(a)?.getTime() || 0)
+  //       )
+  //     )
+  //   } catch (error) {
+  //     console.error('Error fetching news:', error)
+  //   }
+  // }
+
+  // useEffect(() => {
+  //   fetchNews()
+  // }, [])
+
+    useEffect(() => {
+    const controller = new AbortController()
+
+    setLoading(true)
+
+    const fetchNews = async () => {
+      try {
+        if (!token) {
+          throw new Error('Login session expired')
+        }
+
+        const params = new URLSearchParams({
+          lang: 'hi',
+          page: String(currentPage),
+          limit: String(itemsPerPage),
+          recent: '1',
+        })
+
+        if (searchText.trim()) {
+          params.set('search', searchText.trim())
+        }
+
+        if (selectedCategory) {
+          params.set('category', selectedCategory)
+        }
+
+        if (String(userRole) === '3') {
+          if (!currentUserId) {
+            throw new Error('User ID is missing')
+          }
+
+          params.set('author', currentUserId)
+        } else if (selectedAuthor) {
+          params.set('author', selectedAuthor)
+        }
+
+        if (fromDate) {
+          params.set('fromDate', fromDate)
+        }
+
+        if (toDate) {
+          params.set('toDate', toDate)
+        }
+
+        const res = await fetch(
+          `${setting.api}/api/news/getAllNews?${params.toString()}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: 'Bearer ' + token,
+            },
+            signal: controller.signal,
+          },
         )
-      )
-    } catch (error) {
-      console.error('Error fetching news:', error)
-    }
-  }
 
-  useEffect(() => {
-    fetchNews()
-  }, [])
+        const result = await res.json()
+
+        if (controller.signal.aborted) return
+
+        if (!res.ok || !result.status) {
+          throw new Error(
+            result.message || 'Failed to load news'
+          )
+        }
+
+        setNewsList(
+          Array.isArray(result.data) ? result.data : []
+        )
+
+        setTotalNews(Number(result.total) || 0)
+        setTotalPages(Number(result.totalPages) || 0)
+
+        // Correct page after deleting the last item
+        if (result.page && result.page !== currentPage) {
+          setCurrentPage(Number(result.page))
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return
+
+        console.error('Error fetching news:', error)
+        setNewsList([])
+        setTotalNews(0)
+        setTotalPages(0)
+
+        toast.error(error.message || 'Unable to load news')
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    const timer = setTimeout(fetchNews, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [
+    currentPage,
+    searchText,
+    selectedCategory,
+    selectedAuthor,
+    fromDate,
+    toDate,
+    userRole,
+    currentUserId,
+    token,
+    reloadKey,
+  ])
 
   const fetchCategories = async () => {
     const res = await fetch(setting.api + '/api/categories/getAllCategory')

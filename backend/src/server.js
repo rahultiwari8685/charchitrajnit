@@ -208,25 +208,6 @@ app.get("/news/:slug", async (req, res) => {
 });
 
 
-// app.get("/api/youtube/live", async (req, res) => {
-//   try {
-//     const result = await checkLiveStatus();
-
-//     res.json({
-//       status: true,
-//       ...result,
-//     });
-//   } catch (error) {
-//     console.error("YouTube Live Route Error:", error);
-
-//     res.status(500).json({
-//       status: false,
-//       isLive: false,
-//       message: "Failed to check YouTube live status",
-//     });
-//   }
-// });
-
 app.get("/api/youtube/live", async (req, res) => {
   res.setHeader(
     "Cache-Control",
