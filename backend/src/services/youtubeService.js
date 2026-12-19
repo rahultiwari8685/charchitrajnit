@@ -1,7 +1,4 @@
 import axios from "axios";
-
-
-
 let liveCache = null;
 let liveLastFetch = 0;
 
@@ -33,8 +30,8 @@ const YOUTUBE_API_URL = "https://www.googleapis.com/youtube/v3";
 const YOUTUBE_CHANNELS = [
   {
     name: "Charchit Rajnit",
-    // channelId: "UCRtpIFOvdXyrWl0hlJvtjow",
-    channelId: "UCC2jMkNrA7AWdNQHJVZDtfg",
+    channelId: "UCRtpIFOvdXyrWl0hlJvtjow",
+  
   },
 ];
 
@@ -45,7 +42,6 @@ export const checkLiveStatus = async () => {
     return { isLive: false, videoId: null, title: null };
   }
 
-  // Read all four channel IDs from .env
   const channelIds = (
     process.env.YOUTUBE_CHANNEL_IDS || ""
   )
