@@ -46,7 +46,7 @@ const FooterCopyright = () => {
               </p>
 
               <p style={{ color: "#ffffff", fontWeight: 700, margin: 0 }}>
-                Developed By:{" "}
+                Design & Developed By:{" "}
                 <a
                   href="https://techaiindia.com/"
                   target="_blank"
