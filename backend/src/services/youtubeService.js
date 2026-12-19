@@ -38,7 +38,7 @@ const YOUTUBE_CHANNELS = [
   {
     name: "Charchit Rajnit",
     // channelId: "UCC2jMkNrA7AWdNQHJVZDtfg",
-    channelId: "UCC2jMkNrA7AWdNQHJVZDtfgv",
+    channelId: "UCRtpIFOvdXyrWl0hlJvtjow",
   
   },
 ];
