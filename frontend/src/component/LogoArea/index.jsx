@@ -4,49 +4,64 @@ import { Link } from "react-router-dom";
 
 
 const logoAreaResponsiveCSS = `
+  .logo_area {
+    padding: 8px 0 !important;
+  }
+
+  .logo_area .container > .row {
+    align-items: center;
+  }
+
+  .logo_area .logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 0;
+  }
+
+  .logo_area .logo a {
+    display: block;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
   .logo_area .logo img {
+    display: block;
+    width: 220px;
     max-width: 100%;
     height: auto;
+    max-height: 100px;
     object-fit: contain;
+    object-position: left center;
   }
 
-
-  .logo_area .logo {
-  display: flex;
-  align-items: center;
-  min-height: 120px;
-}
-
-.logo_area .logo video,
-.logo_area .logo img {
-  width: 260px;
-  height: 110px;
-  object-fit: contain;
-  object-position: left center;
-  display: block;
-}
-
-@media (max-width: 767px) {
-  .logo_area .logo {
-    justify-content: center;
-  }
-
-  .logo_area .logo video,
-  .logo_area .logo img {
-    width: 220px;
-    height: 90px;
+  .logo_area .logo video {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
     object-position: center;
+    background: transparent;
   }
-}
 
-  .logo_area .logo img,
-.logo_area .logo video {
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-}
+  .logo_area .banner1 {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 0;
+  }
+
+  .logo_area .banner1 a {
+    display: block;
+  }
 
   .logo_area .banner1 img {
+    display: block;
+    width: 100%;
     max-width: 100%;
     height: auto;
     object-fit: contain;
@@ -54,44 +69,61 @@ const logoAreaResponsiveCSS = `
 
   @media (max-width: 767px) {
     .logo_area {
-      padding: 15px 0 !important;
+      padding: 5px 0 !important;
+      margin: 0 !important;
     }
 
     .logo_area .container > .row {
       display: flex;
       flex-direction: column;
       align-items: center;
+      row-gap: 6px;
     }
 
     .logo_area .col-lg-4,
     .logo_area .col-lg-8 {
       width: 100%;
       max-width: 100%;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
       text-align: center;
     }
 
     .logo_area .logo {
-      text-align: center;
-      margin: 0 auto;
+      justify-content: center;
+      min-height: 0 !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
 
-   .logo_area .logo img,
-.logo_area .logo video {
-  width: 220px !important;
-  max-width: 90%;
-  height: 100px !important;
-  object-fit: contain;
-}
+    .logo_area .logo img {
+      width: 200px !important;
+      max-width: 90%;
+      height: auto !important;
+      max-height: 80px;
+      object-position: center;
+      margin: 0 auto !important;
+    }
+
+    .logo_area .logo video {
+      width: 100px !important;
+      height: 100px !important;
+      margin: 0 auto !important;
+      object-fit: contain;
+    }
 
     .logo_area .banner1 {
-      margin-top: 10px;
-      text-align: center;
+      margin: 0 !important;
+      padding: 0 !important;
     }
 
     .logo_area .banner1 img {
       width: 100% !important;
-      max-width: 100%;
       height: auto !important;
+      margin: 0 !important;
     }
   }
 `;
@@ -156,29 +188,43 @@ const LogoArea = ({ className, dark }) => {
 
                   {siteSetting?.headerLogo ? (
                     /\.(mp4|webm|ogg|mov)$/i.test(siteSetting.headerLogo) ? (
-                  
+
+                      // <video
+                      //   src={`https://api.charchitrajnit.com/uploads/videos/${siteSetting.headerLogo}`}
+                      //   autoPlay
+                      //   muted
+                      //   loop
+                      //   playsInline
+                      //   style={{
+                      //     width: "120px",
+                      //     height: "120px",
+                      //     objectFit: "contain",
+                      //     background: "transparent",
+                      //   }}
+                      // />
+
                       <video
                         src={`https://api.charchitrajnit.com/uploads/videos/${siteSetting.headerLogo}`}
                         autoPlay
                         muted
                         loop
                         playsInline
-                        style={{
-                          width: "120px",
-                          height: "120px",
-                          objectFit: "contain",
-                          background: "transparent",
-                        }}
                       />
+
                     ) : (
+                      // <img
+                      //   src={`https://api.charchitrajnit.com/uploads/images/${siteSetting.headerLogo}`}
+                      //   alt={siteSetting.siteName}
+                      //   style={{
+                      //     width: "220px",
+                      //     height: "100px",
+                      //     objectFit: "contain",
+                      //   }}
+                      // />
+
                       <img
                         src={`https://api.charchitrajnit.com/uploads/images/${siteSetting.headerLogo}`}
-                        alt={siteSetting.siteName}
-                        style={{
-                          width: "220px",
-                          height: "100px",
-                          objectFit: "contain",
-                        }}
+                        alt={siteSetting.siteName || "Charchit Rajnit"}
                       />
                     )
                   ) : (
@@ -197,7 +243,7 @@ const LogoArea = ({ className, dark }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <img
+                    {/* <img
                       src={`https://api.charchitrajnit.com/uploads/advertisements/${banner.image}`}
                       alt={banner.title}
                       style={{
@@ -205,6 +251,11 @@ const LogoArea = ({ className, dark }) => {
                         height: "80px",
                         objectFit: "cover",
                       }}
+                    /> */}
+
+                    <img
+                      src={`https://api.charchitrajnit.com/uploads/advertisements/${banner.image}`}
+                      alt={banner.title || "Advertisement"}
                     />
                   </a>
                 )}
