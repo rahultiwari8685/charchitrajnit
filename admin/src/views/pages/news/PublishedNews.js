@@ -1380,7 +1380,6 @@ const PublishedNews = () => {
               </div>
             )}
 
-            {/* PAGINATION BUTTONS */}
 
             {totalPages > 1 && (
               <div className="d-flex justify-content-center mt-4">
