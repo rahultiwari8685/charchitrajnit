@@ -32,8 +32,19 @@ function Category() {
   }, [categorySlug, i18n.resolvedLanguage]);
 
   const fetchCategoryNews = async () => {
+    if (!categorySlug) {
+      setNews([]);
+      setCategoryName("");
+      setLoading(false);
+      return;
+    }
+
+    const fallbackName = categorySlug.replace(/-/g, " ");
+
     try {
       setLoading(true);
+      setNews([]);
+      setCategoryName(fallbackName);
 
       const language = i18n.resolvedLanguage || "en";
 
@@ -45,29 +56,37 @@ function Category() {
 
       const data = await res.json();
 
-      if (res.ok && data.status && Array.isArray(data.data)) {
-        const articles = data.data.filter(
-          (item) => Number(item.videoType) === 2
-        );
+      console.log("Category Slug:", categorySlug);
+      console.log("Category API Response:", data);
 
-        setNews(articles);
-
-        const currentCategory = data.data
-          .flatMap((item) => item.categories || [])
-          .find((cat) => cat.slug === categorySlug);
-
-        setCategoryName(
-          currentCategory?.name ||
-          categorySlug.replace(/-/g, " ")
-        );
-      } else {
-        setNews([]);
-        setCategoryName(categorySlug.replace(/-/g, " "));
+      if (!res.ok || !data.status) {
+        throw new Error(data.message || "Unable to fetch category");
       }
+
+      const allNews = Array.isArray(data.data)
+        ? data.data
+        : [];
+
+      const articles = allNews.filter(
+        (item) => Number(item.videoType) === 2
+      );
+
+      setNews(articles);
+
+      const currentCategory = allNews
+        .flatMap((item) => item.categories || [])
+        .find((cat) => cat.slug === categorySlug);
+
+      setCategoryName(
+        currentCategory?.name ||
+        data.category?.name ||
+        fallbackName
+      );
+
     } catch (err) {
-      console.log("Category News Error:", err);
+      console.error("Category News Error:", err);
       setNews([]);
-      setCategoryName(categorySlug.replace(/-/g, " "));
+      setCategoryName(fallbackName);
     } finally {
       setLoading(false);
     }
@@ -131,7 +150,14 @@ function Category() {
                 </div>
               </div>
 
-              <FeatureNewsAll features={news} />
+              {news.length > 0 ? (
+                <FeatureNewsAll features={news} />
+              ) : (
+                <div className="text-center py-5">
+                  <h5>No articles found</h5>
+                  <p>There are no articles available in this category.</p>
+                </div>
+              )}
             </div>
 
             {/* Right Side */}

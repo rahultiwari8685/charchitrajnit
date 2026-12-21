@@ -927,8 +927,16 @@ const MainMenuTwo = () => {
       }
 
       const data = await res.json();
-
+      
       if (data.success && Array.isArray(data.data)) {
+        console.table(
+          data.data.map((item) => ({
+            id: item._id,
+            name: item.name,
+            slug: item.slug,
+          }))
+        );
+
         setMenuItems(data.data);
       }
     } catch (error) {
@@ -1034,15 +1042,14 @@ const MainMenuTwo = () => {
                         return (
                           <li
                             key={parent._id}
-                            className={`nav-item ${
-                              children.length > 0
+                            className={`nav-item ${children.length > 0
                                 ? "dropdown"
                                 : ""
-                            }`}
+                              }`}
                           >
 
                             <NavLink
-                              to={`/category/${parent._id}`}
+                              to={`/${parent.slug}`}
                               className="menu-dropdown"
                             >
                               {parent.name}
@@ -1059,7 +1066,7 @@ const MainMenuTwo = () => {
                                   <li key={child._id}>
 
                                     <NavLink
-                                      to={`/category/${child._id}`}
+                                      to={`/${child.slug}`}
                                     >
                                       {child.name}
                                     </NavLink>
@@ -1110,7 +1117,7 @@ const MainMenuTwo = () => {
                                 >
 
                                   <NavLink
-                                    to={`/category/${parent._id}`}
+                                    to={`/${parent.slug}`}
                                   >
                                     {parent.name}
                                   </NavLink>
@@ -1122,7 +1129,7 @@ const MainMenuTwo = () => {
                                         <li key={child._id}>
 
                                           <NavLink
-                                            to={`/category/${child._id}`}
+                                            to={`/${child.slug}`}
                                           >
                                             {child.name}
                                           </NavLink>
