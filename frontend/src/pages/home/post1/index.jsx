@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import {
+  Link,
+  useParams,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import BreadCrumb from "../../../component/BreadCrumb";
 import FontAwesome from "../../../component/uiStyle/FontAwesome";
 import {
@@ -47,7 +52,8 @@ const decodeHtmlEntities = (value = "") => {
 function Post1() {
   const API = "https://api.charchitrajnit.com";
 
-  const { categorySlug, slug } = useParams();
+ const { categorySlug, slug } = useParams();
+const location = useLocation();
   const [news, setNews] = useState(null);
   const { t, i18n } = useTranslation();
   const [banners, setBanners] = useState({});
@@ -176,6 +182,23 @@ function Post1() {
   if (!news) {
     return <h2 className="text-center mt-5">{t("loading") || "Loading..."}</h2>;
   }
+
+  const realCategorySlug = news.categories?.[0]?.slug;
+
+const canonicalPath = realCategorySlug
+  ? `/${encodeURIComponent(realCategorySlug)}/${encodeURIComponent(
+      news.slug || slug
+    )}`
+  : null;
+
+if (canonicalPath && location.pathname !== canonicalPath) {
+  return (
+    <Navigate
+      to={`${canonicalPath}${location.search}${location.hash}`}
+      replace
+    />
+  );
+}
 
   const shareUrl = `https://api.charchitrajnit.com/api/news/share/${news?.slug || ""}`;
   const shareTitle = decodeHtmlEntities(news?.title || "");
