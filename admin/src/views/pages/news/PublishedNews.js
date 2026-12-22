@@ -1299,7 +1299,7 @@ const PublishedNews = () => {
                         {/* DATE */}
 
                         <CTableDataCell>
-                          {formatNewsDate(news)}
+                          {formatNewsDate(news.publishedAt)}
                         </CTableDataCell>
 
                         {/* VIEWS */}
